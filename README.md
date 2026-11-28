@@ -28,6 +28,14 @@ In VS Code 1.109 or later, install [Spellwarden Infra Pack](https://marketplace.
 code --install-extension spellwarden.infra-pack@0.9.0
 ```
 
+Editors that install extensions from [Open VSX](https://open-vsx.org/extension/spellwarden/infra-pack), such as VSCodium, get the same package under the same name, `spellwarden.infra-pack`. In VSCodium:
+
+```
+codium --install-extension spellwarden.infra-pack@0.9.0
+```
+
+The skills load only where the editor's chat reads skills that extensions contribute (`chatSkills`), as VS Code 1.109 and later does with GitHub Copilot.
+
 The agent loads a skill when your request matches its description. To ask for one by name, type `/` in chat and pick it.
 
 ## What each skill covers
@@ -69,7 +77,7 @@ The checks and tests need only the virtual environment above:
 
 `tools/lift.py` recomputes a published measurement from the evaluation runs it came from. It uses only the Python standard library.
 
-A release commit raises the version in `plugin.json`, in every SKILL.md and in `package.json` together. Its tag `v<x.y.z>` also publishes the VS Code extension to the Visual Studio Marketplace (`.github/workflows/publish-vscode.yml`, trusted publishing, no stored token), once `tools/check_vsix.py` has checked that the package holds exactly the released files.
+A release commit raises the version in `plugin.json`, in every SKILL.md and in `package.json` together. Its tag `v<x.y.z>` also publishes the VS Code extension to the Visual Studio Marketplace and to Open VSX (`.github/workflows/publish-vscode.yml`, trusted publishing on both, no stored token), once `tools/check_vsix.py` has checked that the package holds exactly the released files.
 
 ## Licence and security
 
