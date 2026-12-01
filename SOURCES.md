@@ -108,8 +108,90 @@ The public sources each skill was written from: documentation pages, as the page
 
 ## ci-workflow-hardening
 
+- [Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use), GitHub Actions
+- [Script injections](https://docs.github.com/en/actions/concepts/security/script-injections), GitHub Actions
+- [Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), GitHub Actions
+- [Contexts reference](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts), GitHub Actions
+- [Workflow commands for GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands), GitHub Actions
+- [Use GITHUB_TOKEN for authentication in workflows](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token), GitHub Actions
+- [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), GitHub Actions
+- [Reuse workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows), GitHub Actions
+- [OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect), GitHub Actions
+- [OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc), GitHub Actions
+- [Dependency caching reference](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching), GitHub Actions
+- [Self-hosted runners](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners), GitHub Actions
+- [Keeping your actions up to date with Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot), GitHub
+- [Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/), GitHub Security Lab
+- [OpenID Connect (OIDC) Authentication Using ID Tokens](https://docs.gitlab.com/ci/secrets/id_token_authentication/), GitLab
+- [Merge request pipelines](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/), GitLab
+- [CI/CD job token](https://docs.gitlab.com/ci/jobs/ci_job_token/), GitLab
+- [CI/CD variables](https://docs.gitlab.com/ci/variables/), GitLab
+- [Protected environments](https://docs.gitlab.com/ci/environments/protected_environments/), GitLab
+- [Use CI/CD configuration from other files](https://docs.gitlab.com/ci/yaml/includes/), GitLab
+- [Audit Rules](https://docs.zizmor.sh/audits/), zizmor
+- github/awesome-copilot, `skills/github-actions-hardening/SKILL.md` and its `references/`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
+- getsentry/skills, `skills/gha-security-review/SKILL.md` and its `references/`, commit `a582c51ee29d0f35e6ac321340796f77d43da733`, Apache-2.0
+- trailofbits/skills, `plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md` (ideas only), commit `149d7b21f4067765b82e67029730b42d228ef4b4`, CC-BY-SA-4.0
+
 ## container-image-review
+
+- [Building best practices](https://docs.docker.com/build/building/best-practices/), Docker
+- [Multi-stage builds](https://docs.docker.com/build/building/multi-stage/), Docker
+- [Build secrets](https://docs.docker.com/build/building/secrets/), Docker
+- [Build context](https://docs.docker.com/build/concepts/context/), Docker
+- [Checking your build configuration](https://docs.docker.com/build/checks/), Docker
+- [SecretsUsedInArgOrEnv](https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/), Docker build checks
+- [Dockerfile reference](https://docs.docker.com/reference/dockerfile/), Docker
+- [Provenance attestations](https://docs.docker.com/build/metadata/attestations/slsa-provenance/), Docker
+- [docker image history](https://docs.docker.com/reference/cli/docker/image/history/), Docker CLI
+- [Run multiple processes in a container](https://docs.docker.com/engine/containers/multi-service_container/), Docker
+- [docker container run](https://docs.docker.com/reference/cli/docker/container/run/), Docker CLI
+- [Define services in Docker Compose](https://docs.docker.com/reference/compose-file/services/), Docker
+- [Manage secrets securely in Docker Compose](https://docs.docker.com/compose/how-tos/use-secrets/), Docker
+- [Packet filtering and firewalls](https://docs.docker.com/engine/network/packet-filtering-firewalls/), Docker
+- [docker image rm](https://docs.docker.com/reference/cli/docker/image/rm/), Docker CLI
+- [docker system prune](https://docs.docker.com/reference/cli/docker/system/prune/), Docker CLI
+- [docker volume prune](https://docs.docker.com/reference/cli/docker/volume/prune/), Docker CLI
+- [docker compose down](https://docs.docker.com/reference/cli/docker/compose/down/), Docker CLI
+- [Configure a Security Context for a Pod or Container](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/), Kubernetes
+- [Pod](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/), Kubernetes API reference
+- docker/skills, `skills/docker-build-strategies/SKILL.md`, commit `19943770ff36bcc38582d7df221e9c3679072705`, Apache-2.0
+- docker/skills, `skills/docker-destructive-guardrails/SKILL.md`, commit `19943770ff36bcc38582d7df221e9c3679072705`, Apache-2.0
+- github/awesome-copilot, `skills/multi-stage-dockerfile/SKILL.md`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
 
 ## postmortem-and-runbook
 
+- [Postmortem Culture: Learning from Failure](https://sre.google/sre-book/postmortem-culture/), Google SRE book
+- [Postmortem Culture: Learning from Failure](https://sre.google/workbook/postmortem-culture/), Google SRE workbook
+- [Managing Incidents](https://sre.google/sre-book/managing-incidents/), Google SRE book
+- [Incident Response](https://sre.google/workbook/incident-response/), Google SRE workbook
+- [Being On-Call](https://sre.google/sre-book/being-on-call/), Google SRE book
+- [On-Call](https://sre.google/workbook/on-call/), Google SRE workbook
+- github/awesome-copilot, `skills/incident-postmortem/SKILL.md` and its `references/`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
+- anthropics/knowledge-work-plugins, `engineering/skills/incident-response/SKILL.md`, commit `0f9465302d18cc503f46846404d270678dc2e971`, Apache-2.0
+- anthropics/knowledge-work-plugins, `operations/skills/runbook/SKILL.md`, commit `0f9465302d18cc503f46846404d270678dc2e971`, Apache-2.0
+
 ## alert-slo-review
+
+- [Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/), Google SRE book
+- [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/), Google SRE book
+- [Being On-Call](https://sre.google/sre-book/being-on-call/), Google SRE book
+- [Implementing SLOs](https://sre.google/workbook/implementing-slos/), Google SRE workbook
+- [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/), Google SRE workbook
+- [Monitoring](https://sre.google/workbook/monitoring/), Google SRE workbook
+- [Alerting](https://prometheus.io/docs/practices/alerting/), Prometheus
+- [Alerting rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/), Prometheus
+- [Unit testing for rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/), Prometheus
+- [Query functions](https://prometheus.io/docs/prometheus/latest/querying/functions/), Prometheus
+- [Metric and label naming](https://prometheus.io/docs/practices/naming/), Prometheus
+- [promtool](https://prometheus.io/docs/prometheus/latest/command-line/promtool/), Prometheus
+- [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/), Prometheus
+- [Configuration](https://prometheus.io/docs/alerting/latest/configuration/), Prometheus Alertmanager
+- [Alertmanager README (amtool)](https://github.com/prometheus/alertmanager), Prometheus
+- [No Data and Error states](https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rules/state-and-health/), Grafana
+- [Alert rule evaluation](https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/), Grafana
+- elastic/agent-skills, `skills/observability/sre-triage/SKILL.md`, commit `c0a85e3f7d409db057fece802660627cecf7022c`, Apache-2.0
+- elastic/agent-skills, `skills/observability/service-reliability/SKILL.md` and its `references/burn-rate-rules.md`, commit `c0a85e3f7d409db057fece802660627cecf7022c`, Apache-2.0
+- grafana/skills, `skills/grafana-core/alerting-irm/SKILL.md` and its `references/slo.md`, commit `8fb72a527961f05e708f53d2a0500709e12d7970`, Apache-2.0
+- grafana/skills, `skills/grafana-cloud/prometheus-cardinality-troubleshooter/SKILL.md`, commit `8fb72a527961f05e708f53d2a0500709e12d7970`, Apache-2.0
+- google/skills, `skills/cloud/google-cloud-slo-alert-configuration/SKILL.md`, commit `5e628abcabc61e880079e09c443f8fa897e8ab7d`, Apache-2.0
