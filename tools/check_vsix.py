@@ -5,7 +5,7 @@ Run from anywhere: `.venv/bin/python tools/check_vsix.py PACKAGE.vsix [--root DI
 line per failure as `<path>: <rule>` and exits 1 on any failure, 0 otherwise. Standard library only.
 
 The package must hold exactly the manifest, the README the Marketplace shows, the changelog, the licence, the icon and
-the five skills, each byte for byte as in the checkout, at the version of plugin.json. With `--release-ref` (the
+the nine skills, each byte for byte as in the checkout, at the version of plugin.json. With `--release-ref` (the
 publish workflow passes refs/tags/v<version>) every packaged skill must also equal its text at that ref, so only
 released skill text is ever published."""
 from __future__ import annotations

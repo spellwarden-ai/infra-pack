@@ -3,13 +3,13 @@
 
 `spellwarden scan . --format json --output scan.json --fail-on low` exits 0 when nothing is found,
 even when it found no skill at all, so a layout the scanner does not discover would pass unnoticed.
-This check reads the report and requires: exactly the five skill directories of the layout as
+This check reads the report and requires: exactly the nine skill directories of the layout as
 skills, no item under `tools/`, no finding and no error. Before the skills exist (the skeleton
 state of the repository), it requires no skill instead.
 
 With the skills in place it also requires the report's description lint (scanner 1.17.0 or later):
 the `lint` list, which holds one entry `{"skill", "notes", "left_out"}` for every skill the scanner
-linted, an empty list of notes included, must name exactly the five skill directories of the layout,
+linted, an empty list of notes included, must name exactly the nine skill directories of the layout,
 each once. A report without `lint` comes from an older scanner and fails. The notes themselves are
 informational and never fail the check: each is printed to stderr as `<skill>: <id>: <message>`, so
 the CI log shows them. In the skeleton state the lint is not required.

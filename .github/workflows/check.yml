@@ -47,5 +47,5 @@ jobs:
         run: .venv/bin/pip install --require-hashes -r tools/requirements.txt
       - name: Scan again and write the report
         run: .venv/bin/spellwarden scan . --format json --output scan.json --fail-on low
-      - name: Check the report lists exactly the five skills, also in its description lint
+      - name: Check the report lists exactly the nine skills, also in its description lint
         run: .venv/bin/python tools/check_scan.py scan.json
