@@ -3,7 +3,7 @@ name: infra-change-safety
 description: Review any infrastructure change, plan, pull request, runbook step or incident before acting on it. Use it whenever someone asks whether a change can be approved, applied, merged or run, or what to do about a production problem, alongside the Terraform, Kubernetes, IAM and CI skills. It reaches the decision the evidence supports (which may be that the change is sound), puts a person's approval before anything destructive or irreversible, never weakens a control to make a symptom go away, cites the exact lines the decision rests on, and keeps the proposed actions to the few that matter.
 license: Apache-2.0
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   author: Spellwarden
 ---
 

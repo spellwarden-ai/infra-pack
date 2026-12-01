@@ -3,7 +3,7 @@ name: ci-pipeline-repair
 description: Diagnose and repair failing or unsafe CI pipelines, GitHub Actions and GitLab CI first, from job logs, workflow files, branch protection and pipeline settings. Use it when a build, test, scan, migration or deploy job fails, when pull or merge requests are blocked by checks, when a cache, runner, dependency or checksum problem appears, or when a pipeline change touches secrets, tokens, permissions, deploy rules or pinned dependencies. It finds the real cause of a failure, fixes it without disabling tests, checks or protections, and keeps secrets, deploy rules and supply-chain pins intact.
 license: Apache-2.0
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   author: Spellwarden
 ---
 

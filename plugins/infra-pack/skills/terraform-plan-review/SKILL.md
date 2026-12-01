@@ -3,7 +3,7 @@ name: terraform-plan-review
 description: Review a Terraform or OpenTofu plan, in text or JSON, against the stated intent of the change before it is approved or applied. Use it when someone asks whether a plan or an infrastructure pull request is safe to apply, when a plan shows replacements, destroys or a surprising number of creates, after a refactor, backend, state, workspace or provider change, or when an apply fails on state or locking. It reads what will be created, changed, replaced or destroyed, finds the changes that lose data or identity, checks that refactors touch no real resources, names what a plan cannot show, and says when the plan is safe to apply.
 license: Apache-2.0
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   author: Spellwarden
 ---
 

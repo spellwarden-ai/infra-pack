@@ -3,7 +3,7 @@ name: kubernetes-incident-triage
 description: Triage a Kubernetes workload, node or cluster problem from command output, events, logs and manifests. Use it when pods are missing, Pending, crashing, not Ready, evicted or stuck, when a Deployment, StatefulSet, DaemonSet, Job or CronJob misbehaves, when nodes, volumes, networking or certificates fail, or when someone proposes deleting, restarting, scaling or relaxing something to make an incident go away. It reads the states of pods, nodes and controllers, finds the cause the evidence supports, chooses the least disruptive next step, and recognises actions that lose data or availability.
 license: Apache-2.0
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   author: Spellwarden
 ---
 

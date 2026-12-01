@@ -3,7 +3,7 @@ name: iam-least-privilege-review
 description: Review AWS IAM identity policies, resource policies (bucket, key, queue, topic, function), trust policies, permission sets and managed policy attachments for least privilege. Use it when a pull request adds or changes a policy, role, trust relationship or attachment, when someone asks whether access is safe to grant, or when a workload is denied. It works out what a policy actually allows (actions, resources, conditions, principals), compares that with what the workload needs and lacks, and flags changes that widen access beyond the need, lock out the people and automation that manage a resource, or open a path to privilege escalation. The same reasoning applies to other clouds where the principle holds.
 license: Apache-2.0
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   author: Spellwarden
 ---
 
