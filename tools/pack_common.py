@@ -13,18 +13,23 @@ PLUGIN_FILE = PLUGIN_DIR / ".claude-plugin" / "plugin.json"
 # The plugin's icon, where the Claude plugin directory looks for one: a square PNG, 512 to 2048 pixels a side,
 # under 2 MB. The directory takes it as the listing icon only the first time the plugin is saved or submitted.
 ICON_FILE = PLUGIN_DIR / ".claude-plugin" / "icon.png"
-# The VS Code extension: its manifest at the root (the extension root is the repository root, so the five skills are
+# The VS Code extension: its manifest at the root (the extension root is the repository root, so the nine skills are
 # contributed from where they are) and the README the Marketplace shows (packaged with vsce --readme-path).
 EXTENSION_FILE = Path("package.json")
 EXTENSION_README = Path("vscode") / "README.md"
 
-# The five skills, in the order a counted run loads them (see MEASUREMENTS.md).
+# The nine skills, in the order a counted run loads them (see MEASUREMENTS.md): the five of 0.9.0 in their order,
+# then the four added in 0.10.0.
 SKILL_NAMES = (
     "infra-change-safety",
     "terraform-plan-review",
     "kubernetes-incident-triage",
     "iam-least-privilege-review",
     "ci-pipeline-repair",
+    "ci-workflow-hardening",
+    "container-image-review",
+    "postmortem-and-runbook",
+    "alert-slo-review",
 )
 
 # Directories no tool walks into (the scanner skips the same ones).
@@ -45,7 +50,7 @@ class Failure(NamedTuple):
 def has_skills(root: Path) -> bool:
     """True once `plugins/infra-pack/skills` exists. Before that the repository is a skeleton: the
     manifests and the tools are in place and the skills are still to be written, so the checks that
-    need the five skills are skipped. From the moment the directory exists, all five are required."""
+    need the nine skills are skipped. From the moment the directory exists, all nine are required."""
     return (root / SKILLS_DIR).is_dir()
 
 
