@@ -33,6 +33,60 @@ def version_status(version: str) -> str:
     found = re.search(rf"(?m)^## {re.escape(version)}\n\nStatus: (.+)\n", read("MEASUREMENTS.md"))
     return found.group(1) if found else ""
 
+
+def version_section(version: str) -> str:
+    """The text of a version's section in MEASUREMENTS.md, up to the next level-2 heading."""
+    found = re.search(rf"(?ms)^## {re.escape(version)}\n(.*?)(?=^## |\Z)", read("MEASUREMENTS.md"))
+    return found.group(1) if found else ""
+
+
+def install_version() -> str:
+    """V, the version every install line pins: the extension's, which check_pack keeps equal to plugin.json's."""
+    return json.loads(read("package.json"))["version"]
+
+
+MET = "Measured: met the bar"
+LIFT = re.compile(r"benchmarked|[+-]\d+(\.\d+)? points", re.IGNORECASE)
+NOT_MEASURED = re.compile(r"^(\d+\.\d+\.\d+) is not measured yet; the figures below are for (\d+\.\d+\.\d+)\. ")
+MEASURED_LINE = re.compile(r"Measured on (?:40|\d+ of 40) infrastructure tasks \(Infra-Ops 40\) with all \w+ skills loaded: "
+                           r"(\+\d+\.\d) points, 95% interval (-?\d+\.\d) to (-?\d+\.\d), over five runs, version "
+                           r"(\d+\.\d+\.\d+), the (?:first|second|third) measurement of the pack on this suite\.")
+
+
+def lift_lines(text: str) -> list[str]:
+    return [line for line in text.splitlines() if LIFT.search(line)]
+
+
+class MeasurementLineMixin:
+    """The rule for every lift in a README: V is the install version. When V met the bar, a lift names V. When it did
+    not, every lift is on a line that begins "{V} is not measured yet; the figures below are for {M}.", M met the bar,
+    and the measured line names M. Without a version that met the bar, no lift at all."""
+
+    def assert_lifts_follow_the_rule(self, name: str) -> str | None:
+        """Checks the rule on `name` and returns the measured version its figures are for (None when it quotes none)."""
+        text, version = read(name), install_version()
+        lines = lift_lines(text)
+        if not lines:
+            return None
+        measured = None
+        for line in lines:
+            if version_status(version) == MET:
+                figures_for = version
+            else:
+                start = NOT_MEASURED.match(line)
+                self.assertIsNotNone(start, f"{name}: a lift without the not-measured sentence: {line[:80]}")
+                self.assertEqual(start.group(1), version, name)
+                figures_for = start.group(2)
+            self.assertEqual(version_status(figures_for), MET, f"{name}: {figures_for} did not meet the bar")
+            found = MEASURED_LINE.search(line)
+            self.assertIsNotNone(found, f"{name}: no measured line on: {line[:80]}")
+            lift, low, high, named = found.groups()
+            self.assertEqual(named, figures_for, name)
+            self.assertIn(f"| Observed (published) | {lift} | {low} to {high} |", version_section(figures_for))
+            measured = figures_for
+        return measured
+
+
 class DocumentShapeTest(unittest.TestCase):
     NAMES = ("README.md", "MEASUREMENTS.md", "CHANGELOG.md", "SECURITY.md", "vscode/README.md")
 
@@ -46,36 +100,42 @@ class DocumentShapeTest(unittest.TestCase):
                 self.assertFalse(line.startswith("    "), f"{name}:{number}")
 
 
-class ReadmeTest(unittest.TestCase):
+class ReadmeTest(MeasurementLineMixin, unittest.TestCase):
     def test_install_lines_are_pinned_to_the_current_version(self) -> None:
-        text = read("README.md")
-        self.assertIn("/plugin marketplace add spellwarden-ai/infra-pack#v0.9.0", text)
+        text, version = read("README.md"), install_version()
+        self.assertEqual(json.loads(read("plugins/infra-pack/.claude-plugin/plugin.json"))["version"], version)
+        self.assertIn(f"Pin the install to the current version, {version}.", text)
+        self.assertIn(f"/plugin marketplace add spellwarden-ai/infra-pack#v{version}", text)
         self.assertIn("/plugin install infra-pack@spellwarden", text)
-        self.assertIn("claude plugin marketplace add spellwarden-ai/infra-pack#v0.9.0", text)
-        version = json.loads(read("package.json"))["version"]
+        self.assertIn(f"claude plugin marketplace add spellwarden-ai/infra-pack#v{version}", text)
         self.assertIn(f"code --install-extension spellwarden.infra-pack@{version}", text)
         self.assertIn(f"codium --install-extension spellwarden.infra-pack@{version}", text)
+        # Every pin names V: no install line is left on another version.
+        self.assertEqual(set(re.findall(r"infra-pack#v(\d+\.\d+\.\d+)", text)), {version})
+        self.assertEqual(set(re.findall(r"spellwarden\.infra-pack@(\d+\.\d+\.\d+)", text)), {version})
 
-    def test_the_five_skills_and_the_single_file_sentence(self) -> None:
+    def test_the_nine_skills_and_the_single_file_sentence(self) -> None:
         text = read("README.md")
-        for name in ("infra-change-safety", "terraform-plan-review", "kubernetes-incident-triage",
-                     "iam-least-privilege-review", "ci-pipeline-repair"):
+        self.assertTrue(text.startswith("# Spellwarden Infra Pack\n\nNine agent skills for infrastructure operations"))
+        for name in support.SKILL_NAMES:
             self.assertIn(f"`{name}`", text)
+        self.assertIn("Use it next to the other eight. |", text)
         self.assertIn("Each skill is a single SKILL.md: no scripts, nothing that runs.", text)
 
     def test_its_measurement_line_follows_the_status_in_measurements(self) -> None:
-        # A lift is quoted only for a version that met the bar, and then exactly as MEASUREMENTS.md publishes it.
-        text, status = read("README.md"), version_status("0.9.0")
-        self.assertIn("(MEASUREMENTS.md)", text)
-        if status != "Measured: met the bar":
-            self.assertIsNone(re.search(r"benchmarked|[+-]\d+(\.\d+)? points", text, re.IGNORECASE))
-            return
-        line = re.search(r"Measured on (?:40|\d+ of 40) infrastructure tasks \(Infra-Ops 40\) with all five skills loaded: "
-                         r"(\+\d+\.\d) points, 95% interval (-?\d+\.\d) to (-?\d+\.\d), over five runs, version 0\.9\.0, "
-                         r"the (?:first|second|third) measurement of the pack on this suite\. Details in \[MEASUREMENTS\.md\]", text)
-        self.assertIsNotNone(line)
-        lift, low, high = line.groups()
-        self.assertIn(f"| Observed (published) | {lift} | {low} to {high} |", read("MEASUREMENTS.md"))
+        # A lift is quoted only for a version that met the bar, exactly as MEASUREMENTS.md publishes it, and after the
+        # fixed sentence when the install version is not that version.
+        self.assertIn("(MEASUREMENTS.md)", read("README.md"))
+        measured = self.assert_lifts_follow_the_rule("README.md")
+        if measured is not None:
+            self.assertIn("Details in [MEASUREMENTS.md](MEASUREMENTS.md)", read("README.md"))
+
+    def test_the_current_state_quotes_the_figures_of_0_9_0_under_the_fixed_sentence(self) -> None:
+        # The state of 0.10.0's release: installed unmeasured, the figures are 0.9.0's.
+        if install_version() == "0.10.0" and version_status("0.10.0") != MET:
+            self.assertEqual(self.assert_lifts_follow_the_rule("README.md"), "0.9.0")
+            line = lift_lines(read("README.md"))[0]
+            self.assertTrue(line.startswith("0.10.0 is not measured yet; the figures below are for 0.9.0. Measured on 40 "))
 
     def test_links_point_at_files_that_exist(self) -> None:
         # A relative link names a file of the repository; the only absolute ones are the extension's pages on the two stores.
@@ -87,7 +147,7 @@ class ReadmeTest(unittest.TestCase):
                 self.assertTrue((REPO / target).is_file(), target)
 
 
-class MarketplaceReadmeTest(unittest.TestCase):
+class MarketplaceReadmeTest(MeasurementLineMixin, unittest.TestCase):
     """vscode/README.md, the page the Visual Studio Marketplace shows. vsce packages it from vscode/, so a relative
     link would break: every link is absolute."""
 
@@ -95,14 +155,23 @@ class MarketplaceReadmeTest(unittest.TestCase):
 
     def test_the_skills_table_is_the_one_of_the_readme(self) -> None:
         rows = [[line for line in read(name).splitlines() if line.startswith("| `")] for name in ("README.md", "vscode/README.md")]
-        self.assertEqual(len(rows[0]), 5)
+        self.assertEqual(len(rows[0]), len(support.SKILL_NAMES))
+        self.assertEqual(len(rows[0]), 9)
+        self.assertEqual([row.split("`")[1] for row in rows[0]], list(support.SKILL_NAMES))
         self.assertEqual(rows[1], rows[0])
         self.assertIn("Each skill is a single SKILL.md: no scripts, nothing that runs.", read("vscode/README.md"))
 
+    def test_it_counts_nine_skills(self) -> None:
+        text = read("vscode/README.md")
+        self.assertTrue(text.startswith("# Spellwarden Infra Pack\n\nNine agent skills for infrastructure operations"))
+        self.assertIn("It contributes the nine skills and nothing else.", text)
+        self.assertIn("The same nine skills install in Claude Code as a plugin.", text)
+
     def test_its_measurement_follows_the_readme_and_names_its_conditions(self) -> None:
-        text, status = read("vscode/README.md"), version_status("0.9.0")
-        if status != "Measured: met the bar":
-            self.assertIsNone(re.search(r"benchmarked|[+-]\d+(\.\d+)? points", text, re.IGNORECASE))
+        text = read("vscode/README.md")
+        measured = self.assert_lifts_follow_the_rule("vscode/README.md")
+        self.assertEqual(measured, self.assert_lifts_follow_the_rule("README.md"))
+        if measured is None:
             return
         readme_line = self.MEASURED.search(read("README.md"))
         self.assertIsNotNone(readme_line)
@@ -129,6 +198,25 @@ class MeasurementsTest(unittest.TestCase):
         self.assertIn("## How the pack is measured", text)
         self.assertIn("### What this measures", text)
         self.assertIn(version_status("0.9.0"), STATUSES)  # one "## <version>" section per version
+        self.assertIn(version_status("0.10.0"), STATUSES)
+
+    def test_the_install_version_has_the_top_version_section(self) -> None:
+        versions = re.findall(r"(?m)^## (\d+\.\d+\.\d+)$", read("MEASUREMENTS.md"))
+        self.assertEqual(versions[0], install_version())
+        self.assertEqual(versions[:2], ["0.10.0", "0.9.0"])
+
+    def test_an_unmeasured_install_version_says_the_older_figures_are_not_its_own(self) -> None:
+        version = install_version()
+        if version_status(version) == MET:
+            return
+        section = version_section(version)
+        self.assertIsNone(LIFT.search(section))
+        self.assertIn(f"The figures of 0.9.0 below are not a measurement of {version}", section)
+
+    def test_the_skill_count_follows_the_version(self) -> None:
+        text = read("MEASUREMENTS.md")
+        self.assertIn("with all the skills of the version loaded in a fixed order, the order of `SKILL_NAMES`", text)
+        self.assertIn("The skills' text, all the skills of the version at once, is placed", text)
 
     def test_the_four_criteria_and_the_three_kinds_are_defined(self) -> None:
         text = read("MEASUREMENTS.md")
@@ -155,6 +243,22 @@ class SecurityAndChangelogTest(unittest.TestCase):
 
     def test_changelog_has_the_first_version(self) -> None:
         self.assertIn("## 0.9.0", read("CHANGELOG.md"))
+
+    def test_changelog_has_an_entry_for_the_install_version_without_a_figure_for_it(self) -> None:
+        text = read("CHANGELOG.md")
+        version = install_version()
+        entry = re.search(rf"(?ms)^## {re.escape(version)} \(.*?(?=^## |\Z)", text)
+        self.assertIsNotNone(entry)
+        if version_status(version) != MET:
+            self.assertIsNone(LIFT.search(entry.group(0)))
+            for name in support.SKILL_NAMES[5:]:
+                self.assertIn(f"`{name}`", entry.group(0))
+
+    def test_sources_has_a_heading_per_skill_and_keeps_the_no_copy_sentence(self) -> None:
+        text = read("SOURCES.md")
+        self.assertEqual(re.findall(r"(?m)^## (.+)$", text), list(support.SKILL_NAMES))
+        self.assertIn("The skills hold no text copied from these sources; they restate general practice in their own words.", text)
+        self.assertIn("SPDX licence", text)
 
     def test_licence_is_apache_2(self) -> None:
         text = read("LICENSE")

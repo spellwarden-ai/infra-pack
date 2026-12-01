@@ -1,6 +1,6 @@
 # Sources
 
-The public documentation each skill was written from, as the page title and its address. The skills hold no text copied from these pages; they restate general practice in their own words.
+The public sources each skill was written from: documentation pages, as the page title and its address, and skills that vendors publish in their own public repositories, as the repository, the path of the file, the commit it was read at and its SPDX licence identifier. The skills hold no text copied from these sources; they restate general practice in their own words.
 
 ## infra-change-safety
 
@@ -105,3 +105,11 @@ The public documentation each skill was written from, as the page title and its 
 - [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html), PostgreSQL
 - [Client Connection Defaults](https://www.postgresql.org/docs/current/runtime-config-client.html), PostgreSQL
 - [The Cumulative Statistics System](https://www.postgresql.org/docs/current/monitoring-stats.html), PostgreSQL
+
+## ci-workflow-hardening
+
+## container-image-review
+
+## postmortem-and-runbook
+
+## alert-slo-review

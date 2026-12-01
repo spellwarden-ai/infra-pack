@@ -2,6 +2,14 @@
 
 One entry per version, newest first. The text of an entry is the text of the release notes.
 
+## 0.10.0 (unreleased)
+
+- Four new skills, so the pack holds nine: `ci-workflow-hardening` (GitHub Actions workflows and actions reviewed for weaknesses an attacker can use), `container-image-review` (Dockerfiles, image builds and compose files), `postmortem-and-runbook` (blameless postmortems and the runbooks that follow) and `alert-slo-review` (alert rules, SLOs and paging).
+- The five skills of 0.9.0 revised, each within its scope, with practice from public documentation and from skills that vendors publish.
+- The skills together may hold up to 90 000 bytes (was 45 000); each skill stays within 10 000 bytes and 250 lines.
+- `tools/check_pack.py --only` checks named skills alone, and `tools/lift.py report --version` checks runs against the skills of the version they measure.
+- Not measured yet. The measurement of 0.9.0 stays 0.9.0's and is not a measurement of 0.10.0. Details in MEASUREMENTS.md.
+
 ## 0.9.0 (25 October 2026)
 
 - A Claude Code plugin marketplace, `spellwarden`, with one plugin, `infra-pack`, and five skills for infrastructure operations: change safety, Terraform plan review, Kubernetes incident triage, IAM least-privilege review and CI pipeline repair.

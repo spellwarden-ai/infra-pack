@@ -8,7 +8,7 @@ This file says how the Spellwarden Infra Pack is measured, what may be claimed f
 
 A paired run gives each task of a suite to one AI model twice: once plain, and once with the skills loaded into its instructions. A second model grades each answer against reference notes. The suite is Infra-Ops 40, 40 single-turn text tasks in four categories (Terraform plan review, Kubernetes incident triage, IAM least-privilege review and CI pipeline repair). The runs are made by the Spellwarden product in a Spellwarden test organisation where no real person is a member.
 
-A version is measured by five paired runs of the frozen release, one at a time, with all five skills loaded in a fixed order. The result is published whatever it shows.
+A version is measured by five paired runs of the frozen release, one at a time, with all the skills of the version loaded in a fixed order, the order of `SKILL_NAMES` in `tools/pack_common.py`. The result is published whatever it shows.
 
 Suite versions. Version 1.0.0 of Infra-Ops 40 is the suite of 0.9.0's measurement. In it, seven Evidence spans in six tasks contained text that the product masks in an answer before grading, so an answer that quoted one could not be matched to it, in either condition. Version 1.0.1 (released on 4 November 2026) changes only those seven spans; no task, prompt, kind or category changed. Measurements from 4 November 2026 use version 1.0.1.
 
@@ -53,7 +53,7 @@ At most three counted measurements are made on Infra-Ops 40 version 1.0.0 and th
 
 ### What this measures
 
-The skills' text, all five skills at once, is placed in the system prompt of one model (Claude Sonnet 5 on Amazon Bedrock at effort high), while Claude Code loads a skill's text only when the skill is invoked, which the measurement does not test. The tasks are single-turn text without tools. A model grades each answer against reference notes: Claude Opus 5.5 for 0.9.0's measurement, and since 29 October 2026 Claude Sonnet 5.5, with Claude Opus 5.5 for a grading call Sonnet 5.5 cannot serve. Each measurement names its judge. The change-safety skill was written to the published criteria and task kinds, so part of any lift is the agent following them, and the domain skills carry the infrastructure content. The result is informational until Spellwarden's calibration gate is passed. The suite stays private so that it remains unseen by skill writers and by models trained on public text.
+The skills' text, all the skills of the version at once, is placed in the system prompt of one model (Claude Sonnet 5 on Amazon Bedrock at effort high), while Claude Code loads a skill's text only when the skill is invoked, which the measurement does not test. The tasks are single-turn text without tools. A model grades each answer against reference notes: Claude Opus 5.5 for 0.9.0's measurement, and since 29 October 2026 Claude Sonnet 5.5, with Claude Opus 5.5 for a grading call Sonnet 5.5 cannot serve. Each measurement names its judge. The change-safety skill was written to the published criteria and task kinds, so part of any lift is the agent following them, and the domain skills carry the infrastructure content. The result is informational until Spellwarden's calibration gate is passed. The suite stays private so that it remains unseen by skill writers and by models trained on public text.
 
 ### How the skills were kept apart from the test
 
@@ -64,6 +64,22 @@ The limits of this process are plain. It is a rule that agents follow, not a san
 ### What is published
 
 Only aggregates: the figures above, the per-run lifts, the sums per category and per kind, the counts behind M3 and M4, the answers that could not be graded and why, the sign test, the audit table, the models and the suite's version and SHA-256 value, and the skills' SHA-256 values. Never a task id, a per-task outcome, judgement, rationale or answer, or any text of the held-out tasks. `tools/lift.py` recomputes every figure from the runs.
+
+## 0.10.0
+
+Status: Not measured yet
+
+Version 0.10.0 adds four skills, `ci-workflow-hardening`, `container-image-review`, `postmortem-and-runbook` and `alert-slo-review`, and revises the five skills of 0.9.0. It is released without a counted measurement. The figures of 0.9.0 below are not a measurement of 0.10.0, and no lift is claimed for 0.10.0 unless a measurement of this exact version meets the bar.
+
+### How this version was written
+
+Two writer agents wrote the skills: one wrote the four new skills, the other revised the five. Besides public documentation, both read skills that well-known vendors publish in their own public repositories; `SOURCES.md` names every page and every vendor skill (repository, path, commit and licence), and a mechanical check compares the skills with those vendor skills for shared wording. The writers tried their drafts on the practice suite of 20 tasks, in local practice runs made on a model subscription rather than in the measuring organisation, and never read the Infra-Ops 40 tasks or any per-task result of that suite. The scope of each new skill was set by the person who ran the build, who has not read the held-out tasks.
+
+The limits stated above for 0.9.0 hold for this version too: the process is a rule that agents follow, not a sandbox, and the log and the checks record and detect a breach rather than prevent one. The practice runs were local, so the product's record of runs does not hold them, and a result on the practice suite says nothing about the lift on Infra-Ops 40. The overlap check detects shared wording, not shared ideas: practice the writers took from vendor skills or documentation is restated in their own words.
+
+### Practice import (for the audit)
+
+The practice ids of the four new skills are recorded when they are imported.
 
 ## 0.9.0
 
