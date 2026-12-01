@@ -1,6 +1,7 @@
 """validate, render_markdown and the `report` command of lift.py."""
 from __future__ import annotations
 
+import contextlib
 import copy
 import io
 import json
@@ -30,8 +31,40 @@ class ValidateTest(unittest.TestCase):
     def test_five_matching_runs_are_valid(self) -> None:
         self.assertEqual(self.failures(good_runs()), [])
 
-    def test_the_skill_list_is_the_one_of_the_tools(self) -> None:
-        self.assertEqual(lift.PACK_SKILLS, SKILL_NAMES)
+    def test_the_newest_skill_list_is_the_one_of_the_tools(self) -> None:
+        newest = max(lift.PACK_SKILLS, key=lambda version: tuple(int(part) for part in version.split(".")))
+        self.assertEqual(newest, "0.10.0")
+        self.assertEqual(lift.PACK_SKILLS[newest], SKILL_NAMES)
+
+    def test_the_skill_lists_per_version(self) -> None:
+        self.assertEqual(lift.PACK_SKILLS["0.9.0"], r.VERSION_SKILLS["0.9.0"])
+        self.assertEqual(lift.PACK_SKILLS["0.9.0"], SKILL_NAMES[:5])
+        self.assertEqual(lift.PACK_SKILLS["0.10.0"], r.VERSION_SKILLS["0.10.0"])
+        self.assertEqual(lift.MEASURED_VERSION, "0.9.0")
+
+    def test_the_audit_names_are_those_of_every_version(self) -> None:
+        self.assertEqual(lift.ALL_PACK_SKILL_NAMES, frozenset(SKILL_NAMES))
+        self.assertTrue(set(lift.PACK_SKILLS["0.9.0"]) < lift.ALL_PACK_SKILL_NAMES)
+
+    def test_five_skill_runs_are_valid_as_0_9_0_by_default_and_by_name(self) -> None:
+        self.assertEqual(self.failures(good_runs(), version="0.9.0"), [])
+
+    def test_nine_skill_runs_are_valid_as_0_10_0(self) -> None:
+        runs = r.make_runs(r.gains_and_losses(7, 0), version="0.10.0")
+        self.assertEqual([item["name"] for item in runs[0]["run"]["skills"]], list(SKILL_NAMES))
+        self.assertEqual(self.failures(runs, version="0.10.0"), [])
+
+    def test_runs_must_hold_the_skills_of_the_version_reported(self) -> None:
+        five, nine = good_runs(), r.make_runs(r.gains_and_losses(7, 0), version="0.10.0")
+        self.assertEqual([line for line in self.failures(five, version="0.10.0") if line.startswith("skills:")][0],
+                         f"skills: run {r.run_id(1)} does not hold exactly the 9 skills of version 0.10.0 in their recorded order")
+        self.assertEqual([line for line in self.failures(nine) if line.startswith("skills:")][0],
+                         f"skills: run {r.run_id(1)} does not hold exactly the 5 skills of version 0.9.0 in their recorded order")
+
+    def test_a_nine_skill_run_missing_a_new_skill_fails_as_0_10_0(self) -> None:
+        runs = r.make_runs(r.gains_and_losses(7, 0), version="0.10.0")
+        del runs[0]["run"]["skills"][-1]
+        self.assertFails(runs, "skills", version="0.10.0")
 
     def test_wrong_number_of_runs(self) -> None:
         self.assertFails(good_runs()[:4], "runs")
@@ -136,7 +169,7 @@ class ValidateTest(unittest.TestCase):
 
     def test_recorded_values(self) -> None:
         runs = good_runs()
-        skills = [{"name": name, "sha256": r.SKILL_SHA[name]} for name in SKILL_NAMES]
+        skills = [{"name": name, "sha256": r.SKILL_SHA[name]} for name in r.VERSION_SKILLS["0.9.0"]]
         recorded = {"suite_id": "infra-ops-40", "suite_version": "1.0.0", "suite_sha256": r.SUITE_SHA,
                     "models": r.MODELS, "skills": skills}
         self.assertEqual(self.failures(runs, recorded=recorded), [])
@@ -244,6 +277,27 @@ class ReportCommandTest(unittest.TestCase):
                 code, out, err = self.call("report", "--recorded", str(recorded), *files)
                 self.assertEqual((code, out), (2, ""))
                 self.assertIn("lift: the recorded file cannot be used:", err)
+
+    def test_version_selects_the_skill_list(self) -> None:
+        five = self.write_runs(good_runs())
+        self.assertEqual(self.call("report", "--version", "0.9.0", *five)[0], 0)
+        code, out, err = self.call("report", "--version", "0.10.0", *five)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("the 9 skills of version 0.10.0", err)
+        nine = self.write_runs(r.make_runs(r.gains_and_losses(7, 2), version="0.10.0"))
+        code, out, err = self.call("report", "--version", "0.10.0", *nine)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("| Observed (published) | +12.5 | -2.3 to 27.3 | 40 | 200 |", out)
+        code, _, err = self.call("report", *nine)
+        self.assertEqual(code, 1)
+        self.assertIn("the 5 skills of version 0.9.0", err)
+
+    def test_an_unknown_version_is_refused(self) -> None:
+        files = self.write_runs(good_runs())
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as raised:
+            self.call("report", "--version", "0.8.0", *files)
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("0.8.0", err.getvalue())
 
     def test_recorded_file_is_used(self) -> None:
         files = self.write_runs(good_runs())
