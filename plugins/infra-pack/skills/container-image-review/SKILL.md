@@ -27,7 +27,7 @@ An image keeps everything its build put into it: the base system, every package,
 ## 3. Secrets
 
 - Never pass a credential through `ARG` or `ENV`: `ENV` values are stored in the image configuration, an `ARG` used by a `RUN` shows in `docker history`, and build arguments can appear in provenance attestations. BuildKit's build checks warn on secret-like names in either.
-- Never copy a credential file into any stage, not even to delete it afterwards: its layer keeps it, and earlier stages stay in the build cache. Use a BuildKit secret mount (`RUN --mount=type=secret,id=pipconf,target=/etc/pip.conf pip install --require-hashes -r requirements.txt`) or an SSH mount (`--mount=type=ssh`) for private repositories; the file exists only during that `RUN`.
+- A credential file copied into a stage stays there even if a later step deletes it, because the layer that added it keeps it, and layers of earlier stages remain in the build cache. Hand credentials to the build through a BuildKit secret mount instead (for example `RUN --mount=type=secret,id=pipconf,dst=/etc/pip.conf ./install-deps.sh`), or through an SSH mount (`--mount=type=ssh`) when private repositories are cloned; the mounted file is present only while that one `RUN` executes.
 - Check that the command itself writes nothing secret into the layer, such as a login step saving a registry credential under the home directory.
 - Runtime secrets come from the platform at start (mounted files, orchestrator secrets), never baked in.
 - A secret already pushed in a layer is exposed: deleting the tag does not remove pulled or cached copies. Its owner rotates it, with approval, before anything else.
