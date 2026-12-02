@@ -31,6 +31,7 @@ The public sources each skill was written from: documentation pages, as the page
 - [aws_db_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance), Terraform AWS provider
 - [Lifecycle configuration elements](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html), Amazon S3
 - [Command: plan](https://opentofu.org/docs/cli/commands/plan/), OpenTofu
+- [terraform state list command](https://developer.hashicorp.com/terraform/cli/commands/state/list), Terraform
 
 ## kubernetes-incident-triage
 
@@ -56,6 +57,7 @@ The public sources each skill was written from: documentation pages, as the page
 - [ObjectMeta](https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/object-meta/), Kubernetes API reference
 - [PersistentVolumeClaim](https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/), Kubernetes API reference
 - [kube-apiserver](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/), Kubernetes
+- [Owners and Dependents](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/), Kubernetes
 
 ## iam-least-privilege-review
 
@@ -78,6 +80,9 @@ The public sources each skill was written from: documentation pages, as the page
 - [DeleteBucketPolicy](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketPolicy.html), Amazon S3 API Reference
 - [Roles overview](https://docs.cloud.google.com/iam/docs/roles-overview), Google Cloud IAM
 - [Best practices for Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/best-practices), Microsoft Azure
+- [Troubleshoot access denied error messages](https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html), AWS Identity and Access Management
+- [get-account-authorization-details](https://docs.aws.amazon.com/cli/latest/reference/iam/get-account-authorization-details.html), AWS CLI Command Reference
+- google/skills, `skills/cloud/iam-helper-for-troubleshooting/SKILL.md` and its `references/`, commit `5e628abcabc61e880079e09c443f8fa897e8ab7d`, Apache-2.0
 
 ## ci-pipeline-repair
 
@@ -105,6 +110,8 @@ The public sources each skill was written from: documentation pages, as the page
 - [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html), PostgreSQL
 - [Client Connection Defaults](https://www.postgresql.org/docs/current/runtime-config-client.html), PostgreSQL
 - [The Cumulative Statistics System](https://www.postgresql.org/docs/current/monitoring-stats.html), PostgreSQL
+- [REST API endpoints for rules](https://docs.github.com/en/rest/repos/rules), GitHub
+- github/awesome-copilot, `skills/diagnose-ci-gate/SKILL.md` and its `references/`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
 
 ## ci-workflow-hardening
 
