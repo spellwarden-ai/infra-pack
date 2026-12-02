@@ -120,6 +120,7 @@ The public sources each skill was written from: documentation pages, as the page
 - [REST API endpoints for rules](https://docs.github.com/en/rest/repos/rules), GitHub
 - github/awesome-copilot, `skills/diagnose-ci-gate/SKILL.md` and its `references/`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
 - [Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/), GitHub Security Lab
+- [Troubleshooting Dependabot on GitHub Actions](https://docs.github.com/en/code-security/dependabot/troubleshooting-dependabot/troubleshooting-dependabot-on-github-actions), GitHub
 
 ## ci-workflow-hardening
 
