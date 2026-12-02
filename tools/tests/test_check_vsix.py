@@ -99,7 +99,7 @@ class CheckVsixTest(TreeTestCase):
         self.assertEqual(self.check("refs/tags/v0.9.0"),
                          [f"{FIRST}: differs from plugins/infra-pack/skills/infra-change-safety/SKILL.md at refs/tags/v0.9.0, "
                           "so it is not released text"])
-        self.assertEqual(len(self.check("refs/tags/v9.9.9")), 5)
+        self.assertEqual(len(self.check("refs/tags/v9.9.9")), len(support.SKILL_NAMES))
 
     def test_the_expected_files_are_the_vscodeignore_allow_list(self) -> None:
         allowed = [line[1:] for line in (support.REPO / ".vscodeignore").read_text(encoding="utf-8").splitlines()

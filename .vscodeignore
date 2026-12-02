@@ -1,4 +1,4 @@
-# The VS Code extension ships the manifest, the licence, the changelog, the icon and the five skills, nothing else.
+# The VS Code extension ships the manifest, the licence, the changelog, the icon and the nine skills, nothing else.
 # vsce adds the README from vscode/README.md (--readme-path). tools/check_vsix.py checks the package's file list.
 **
 !package.json

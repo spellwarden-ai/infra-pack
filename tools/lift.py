@@ -14,9 +14,11 @@ Commands:
       read from the environment variable SPELLWARDEN_API_KEY (a read key is enough) and is never printed.
   audit --org SLUG --ids ID,... [--sha256 HEX,...] [--names NAME,...] [--build-accounts ACTOR,...]
       Lists, oldest first, every run of the Infra-Ops 40 suite in the organisation that holds one of the given
-      skill ids or SHA-256 values, and every run of a foreign skill that merely carries a pack skill's name.
-  report [--json FILE] [--markdown FILE] [--recorded FILE] RUN.json...
-      Checks that the runs belong together, computes the figures and the criteria, and writes them.
+      skill ids or SHA-256 values, and every run of a foreign skill that merely carries a pack skill's name (by
+      default a name of any version of the pack).
+  report [--version X.Y.Z] [--json FILE] [--markdown FILE] [--recorded FILE] RUN.json...
+      Checks that the runs belong together and hold the skills of that version of the pack (default: the newest
+      version with a counted measurement), computes the figures and the criteria, and writes them.
 
 Python 3.11 or later."""
 from __future__ import annotations
@@ -37,9 +39,19 @@ from fractions import Fraction
 from pathlib import Path
 
 CONFIGS = ("baseline", "with_pack")
-# The five skills of the pack in the order a counted run loads them. tools/pack_common.py holds the same list.
-PACK_SKILLS = ("infra-change-safety", "terraform-plan-review", "kubernetes-incident-triage",
-               "iam-least-privilege-review", "ci-pipeline-repair")
+# The skills of each version of the pack, in the order a counted run of that version loads them. The newest list is
+# the one tools/pack_common.py holds as SKILL_NAMES.
+_FIVE = ("infra-change-safety", "terraform-plan-review", "kubernetes-incident-triage",
+         "iam-least-privilege-review", "ci-pipeline-repair")
+PACK_SKILLS = {
+    "0.9.0": _FIVE,
+    "0.10.0": (*_FIVE, "ci-workflow-hardening", "container-image-review", "postmortem-and-runbook", "alert-slo-review"),
+}
+# The newest version with a counted measurement (see MEASUREMENTS.md): `report` checks runs against its skills unless
+# --version names another.
+MEASURED_VERSION = "0.9.0"
+# Every name a skill of any version of the pack carries: the audit flags a foreign skill with one of them.
+ALL_PACK_SKILL_NAMES = frozenset(name for names in PACK_SKILLS.values() for name in names)
 EXPECTED_RUNS = 5
 EXPECTED_TASKS = 40
 
@@ -355,13 +367,16 @@ def _same(values: list) -> bool:
 
 
 def validate(runs: list[dict], *, expected_runs: int = EXPECTED_RUNS, expected_tasks: int = EXPECTED_TASKS,
-             recorded: dict | None = None) -> list[str]:
+             recorded: dict | None = None, version: str = MEASURED_VERSION) -> list[str]:
     """The failed consistency checks, each as `<check>: <what>` (empty when the runs are valid).
+
+    Every run must hold exactly the skills of `version` (a key of PACK_SKILLS), in that version's order.
 
     `recorded` is the optional record made before the first counted run: any of `suite_id`, `suite_version`,
     `suite_sha256`, `models` and `skills` (a list of {name, sha256}); the runs must equal what it holds. Without a
     recorded `suite_id` the runs must be of `infra-ops-40`, the suite the pack is measured on."""
     recorded = recorded or {}
+    expected_skills = list(PACK_SKILLS[version])
     failures: list[str] = []
     bodies = [answer.get("run") or {} for answer in runs]
     ids = [str(body.get("id")) for body in bodies]
@@ -392,8 +407,9 @@ def validate(runs: list[dict], *, expected_runs: int = EXPECTED_RUNS, expected_t
         skills = body.get("skills") or []
         names = [item.get("name") for item in skills]
         hashes = [item.get("sha256") for item in skills]
-        if names != list(PACK_SKILLS):
-            failures.append(f"skills: run {run_id} does not hold exactly the five skills in the recorded order")
+        if names != expected_skills:
+            failures.append(f"skills: run {run_id} does not hold exactly the {len(expected_skills)} skills of version "
+                            f"{version} in their recorded order")
         if not all(isinstance(value, str) and value for value in hashes):
             failures.append(f"skills: run {run_id} has a skill without a SHA-256")
         frozen.append(list(zip(names, hashes)))
@@ -753,7 +769,7 @@ def cmd_report(args: argparse.Namespace, ctx: Context) -> int:
     if problem is not None:
         print(f"lift: the recorded file cannot be used: {problem}", file=ctx.err)
         return 2
-    failures = validate(runs, recorded=recorded)
+    failures = validate(runs, recorded=recorded, version=args.version)
     if failures:
         for failure in failures:
             print(f"lift: {failure}", file=ctx.err)
@@ -777,6 +793,9 @@ def register_report(sub) -> None:
     parser.add_argument("--json", metavar="FILE", help="write the figures as JSON")
     parser.add_argument("--markdown", metavar="FILE", help="write the tables as Markdown (default: standard output)")
     parser.add_argument("--recorded", metavar="FILE", help="JSON with the values recorded before the first counted run")
+    parser.add_argument("--version", choices=tuple(PACK_SKILLS), default=MEASURED_VERSION, metavar="X.Y.Z",
+                        help=f"the pack version the runs measure, whose skills they must hold, one of "
+                             f"{', '.join(PACK_SKILLS)} (default: {MEASURED_VERSION}, the newest with a counted measurement)")
     parser.set_defaults(func=cmd_report)
 
 
@@ -813,7 +832,7 @@ def cmd_audit(args: argparse.Namespace, ctx: Context) -> int:
         return exc.code
     accounts = set(_csv(args.build_accounts)) if args.build_accounts else None
     entries = classify_runs(runs, ids=set(_csv(args.ids)), sha256=set(_csv(args.sha256)),
-                            names=set(_csv(args.names)) or set(PACK_SKILLS), build_accounts=accounts)
+                            names=set(_csv(args.names)) or set(ALL_PACK_SKILL_NAMES), build_accounts=accounts)
     ctx.out.write(render_audit(entries))
     return 0
 
@@ -823,7 +842,7 @@ def register_audit(sub) -> None:
     parser.add_argument("--org", required=True, metavar="SLUG")
     parser.add_argument("--ids", required=True, metavar="ID,...", help="recorded skill ids (practice and release imports)")
     parser.add_argument("--sha256", metavar="HEX,...", help="recorded SHA-256 values of the released skills")
-    parser.add_argument("--names", metavar="NAME,...", help="skill names to flag as name only (default: the five of the pack)")
+    parser.add_argument("--names", metavar="NAME,...", help="skill names to flag as name only (default: the names of every version of the pack)")
     parser.add_argument("--build-accounts", metavar="ACTOR,...",
                         help="starter ids or names of the build's accounts; other starters are listed as others")
     parser.set_defaults(func=cmd_audit)

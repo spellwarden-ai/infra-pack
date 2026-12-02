@@ -1,9 +1,9 @@
 ---
 name: iam-least-privilege-review
-description: Review AWS IAM identity policies, resource policies (bucket, key, queue, topic, function), trust policies, permission sets and managed policy attachments for least privilege. Use it when a pull request adds or changes a policy, role, trust relationship or attachment, when someone asks whether access is safe to grant, or when a workload is denied. It works out what a policy actually allows (actions, resources, conditions, principals), compares that with what the workload needs and lacks, and flags changes that widen access beyond the need, lock out the people and automation that manage a resource, or open a path to privilege escalation. The same reasoning applies to other clouds where the principle holds.
+description: Review AWS IAM identity policies, resource policies (bucket, key, queue, topic, function), trust policies, permission sets and managed policy attachments for least privilege. Use when a pull request adds or changes a policy, role, trust relationship or attachment, when someone asks whether access is safe to grant, or when a workload is denied. It works out what a policy actually allows (actions, resources, conditions, principals), compares that with what the workload needs and lacks, and flags changes that widen access beyond the need, lock out the people and automation that manage a resource, or open a path to privilege escalation. The same reasoning applies to other clouds where the principle holds.
 license: Apache-2.0
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   author: Spellwarden
 ---
 
@@ -13,12 +13,12 @@ Assess a policy by what it allows, not by its name, its comment or the ticket th
 
 ## How AWS decides
 
-Every request starts denied. An `Allow` in an applicable policy grants it, and any explicit `Deny` wins over every `Allow`. Service control policies, resource control policies, permissions boundaries and session policies never grant access; they only narrow what other policies allow. Within one account, either an identity policy or a resource policy can grant access, except that a role's trust policy and a KMS key policy must allow the principal themselves; across accounts, both the caller's identity policy and the resource's policy (for a role, its trust policy) must allow it.
+Every request starts denied. An `Allow` in an applicable policy grants it, and any explicit `Deny` wins over every `Allow`. Service control policies, resource control policies, permissions boundaries and session policies never grant access; they only narrow what other policies allow. Within one account, either an identity policy or a resource policy can grant access, except for a role's trust policy and a KMS key policy: they must allow the principal or its account, and when they allow only the account, an identity policy must allow the action too; across accounts, both the caller's identity policy and the resource's policy (for a role, its trust policy) must allow it.
 
 ## Read each statement
 
 - `Action`: wildcards expand. `s3:*`, `iam:*` and `*` are everything; `s3:Get*` includes `s3:GetObject`, which reads data. `NotAction` with `Allow` grants every other action.
-- `Resource`: a wildcard in an ARN matches any run of characters, `/` included, so `arn:aws:s3:::app*` covers all buckets named `app` plus anything, and all their objects. Pair each action with the resource type it applies to (see the Service Authorization Reference): `s3:ListBucket` on the bucket ARN, `s3:GetObject` and `s3:PutObject` on `bucket/*`. Some actions, many `List*` and `Describe*` calls among them, support no resource-level permission and must be granted on `"Resource": "*"`; that is required, not over-broad. `NotResource` with `Allow` grants everything else.
+- `Resource`: a wildcard in an ARN matches any run of characters, `/` included, so `arn:aws:s3:::app*` matches the bucket `arn:aws:s3:::app-data` and the object `arn:aws:s3:::app-data/reports/summary` alike. One statement giving `s3:ListBucket` and `s3:GetObject` on that pattern works for both actions on every matching bucket: its fault is reach. It is not missing `/*`, and no action in it is left with nothing. A narrower pattern fits fewer ARNs: the bare bucket ARN fits only the bucket and `bucket/*` only its objects, so the narrowed statement gives `s3:ListBucket` the first and `s3:GetObject` or `s3:PutObject` the second. Some actions, many `List*` and `Describe*` calls among them, support no resource-level permission and must be granted on `"Resource": "*"`; that is required, not over-broad. `NotResource` with `Allow` grants everything else.
 - `Principal`, in resource and trust policies: `"AWS": "*"` is anyone, including anonymous callers unless a condition limits it. An account principal (`arn:aws:iam::123456789012:root` or the bare account ID) trusts the whole account: any user or role in it can use the grant if its own permissions allow the action, not only the root user. To admit only one workload, name its role ARN as the principal, or limit the account principal with an `aws:PrincipalArn` condition. A role ARN in a trust policy no longer matches once that role is deleted and created again.
 - Service principals (such as `lambda.amazonaws.com`) should be limited with `aws:SourceArn` or `aws:SourceAccount` to prevent the confused deputy; a third party that assumes roles in many customers' accounts should be required to present an `sts:ExternalId`.
 - Web identity trust (CI OIDC, cluster service accounts) must check the audience and pin the subject to the exact repository and branch or environment, or the exact service account. A subject with a wildcard over an organisation or all branches lets any of them assume the role.
@@ -27,10 +27,16 @@ Every request starts denied. An `Allow` in an applicable policy grants it, and a
 
 ## Compare with the need
 
-- Write down what the workload must do (which actions on which resources) from the request and from real use: CloudTrail events, IAM last accessed information, Access Analyzer policy generation. Grant that, scoped to the exact resources, and say what the reviewed policy grants beyond it.
+- Write down what the workload must do (which actions on which resources) from the request and from real use (CloudTrail, last accessed information, Access Analyzer). Grant that, scoped to the exact resources, and say what the reviewed policy grants beyond it.
 - Name what is missing too. A policy that is too narrow fails in production: `kms:Decrypt` for data encrypted with a customer managed key, `s3:ListBucket` so that a missing object returns 404 rather than 403, `iam:PassRole` to hand a role to a service.
 - Read "read-only" literally. A managed policy such as `ReadOnlyAccess` allows Get, List, Describe and similar actions across services, and many of those read data, such as object contents and table items. For a review of configuration only, use a configuration-scoped policy (for example `SecurityAudit` or `ViewOnlyAccess`, both AWS managed, or a policy of your own), deny data reads explicitly where data must stay out of reach, and test the result against both the access it must keep and the access it must refuse.
 - Approve a policy that already matches the need, and explain why any warning raised against it does not apply.
+
+## When a workload is denied
+
+- Read the whole AccessDenied message: it names the caller, the action and the resource, and for most services it says whether no identity-based or resource-based policy allows the action or an explicit deny refuses it, and in which kind of policy (service control, resource control, permissions boundary, session, VPC endpoint, trust or resource policy). When several deny, it names only one, so check the others too.
+- Fix the policy the message points to with the narrowest grant the need calls for. An explicit deny or a guardrail is changed only by its owner, with approval, never removed to clear the error.
+- A simulation covers identity policies, boundaries and service control policies; check the resource's policy, resource control policies, the endpoint policy and the request's condition values yourself. If all of them allow the call, look at the role actually assumed or a key policy for encrypted data.
 
 ## Escalation paths
 
@@ -51,8 +57,7 @@ Any of these on broad resources lets a principal become more powerful than its p
 ## Read-only checks
 
 ```
-aws iam get-role --role-name app --query 'Role.AssumeRolePolicyDocument'
-aws iam list-attached-role-policies --role-name app
+aws iam get-account-authorization-details --filter Role --query "RoleDetailList[?RoleName=='app']"
 aws iam get-policy-version --policy-arn <policy-arn> --version-id <version-id>
 aws iam simulate-principal-policy --policy-source-arn <role-arn> --action-names s3:GetObject --resource-arns <object-arn>
 aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://policy.json

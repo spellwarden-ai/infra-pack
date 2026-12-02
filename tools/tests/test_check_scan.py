@@ -1,5 +1,5 @@
-"""check_scan.py: the scanner's report must list exactly the five skills, no item
-under tools/ and no finding, and its description lint must cover exactly the five skills.
+"""check_scan.py: the scanner's report must list exactly the nine skills, no item
+under tools/ and no finding, and its description lint must cover exactly the nine skills.
 The reports are dictionaries written here; the scanner is not run."""
 from __future__ import annotations
 
@@ -54,14 +54,20 @@ class CheckScanTest(unittest.TestCase):
     def rules(self, data: object, root: Path | None = None) -> list[str]:
         return [str(failure) for failure in check_scan.check_report(data, root or self.with_skills)]
 
-    def test_five_skills_and_nothing_else_passes(self) -> None:
+    def test_nine_skills_and_nothing_else_passes(self) -> None:
+        self.assertEqual(len(SKILL_PATHS), 9)
         self.assertEqual(self.rules(report()), [])
 
-    def test_four_skills_fail(self) -> None:
-        found = self.rules(report(skills=SKILL_PATHS[:4]))
-        self.assertEqual(found, [f"{SKILL_PATHS[4]}:1: skills: the scanner did not list this skill"])
+    def test_a_missing_skill_fails(self) -> None:
+        found = self.rules(report(skills=SKILL_PATHS[:-1]))
+        self.assertEqual(found, [f"{SKILL_PATHS[-1]}:1: skills: the scanner did not list this skill"])
 
-    def test_a_sixth_skill_fails(self) -> None:
+    def test_the_five_skills_of_0_9_0_alone_fail(self) -> None:
+        found = self.rules(report(skills=SKILL_PATHS[:5], lint=SKILL_PATHS[:5]))
+        self.assertEqual(found, sorted([f"{path}:1: skills: the scanner did not list this skill" for path in SKILL_PATHS[5:]]
+                                       + [f"{path}:1: lint: the description lint did not cover this skill" for path in SKILL_PATHS[5:]]))
+
+    def test_a_tenth_skill_fails(self) -> None:
         found = self.rules(report(skills=SKILL_PATHS + ["plugins/infra-pack/skills/extra-skill"]))
         self.assertEqual(found, ["plugins/infra-pack/skills/extra-skill:1: skills: the scanner listed a skill the layout does not have"])
 
@@ -90,7 +96,7 @@ class CheckScanTest(unittest.TestCase):
 
     def test_skeleton_state_expects_no_skill(self) -> None:
         self.assertEqual(self.rules(report(skills=[]), self.skeleton), [])
-        self.assertEqual(len(self.rules(report(), self.skeleton)), 5)
+        self.assertEqual(len(self.rules(report(), self.skeleton)), len(SKILL_NAMES))
 
     def test_malformed_reports(self) -> None:
         self.assertEqual(len(self.rules([])), 1)
@@ -98,7 +104,7 @@ class CheckScanTest(unittest.TestCase):
 
 
 class LintTest(unittest.TestCase):
-    """The description lint of scanner 1.17.0: required with the skills, exactly the five, notes never a failure."""
+    """The description lint of scanner 1.17.0: required with the skills, exactly the nine, notes never a failure."""
 
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="infra-pack-lint-"))
@@ -117,7 +123,7 @@ class LintTest(unittest.TestCase):
         data["lint"] = {"skill": SKILL_PATHS[0]}
         self.assertEqual(len(self.rules(data)), 1)
 
-    def test_all_five_skills_without_notes_pass(self) -> None:
+    def test_all_nine_skills_without_notes_pass(self) -> None:
         self.assertEqual(self.rules(report()), [])
 
     def test_one_skill_missing_from_the_lint_fails(self) -> None:
@@ -125,7 +131,7 @@ class LintTest(unittest.TestCase):
         self.assertEqual(found, [f"{SKILL_PATHS[0]}:1: lint: the description lint did not cover this skill"])
 
     def test_an_empty_lint_names_every_skill(self) -> None:
-        self.assertEqual(len(self.rules(report(lint=[]))), 5)
+        self.assertEqual(len(self.rules(report(lint=[]))), len(SKILL_NAMES))
 
     def test_an_extra_skill_in_the_lint_fails(self) -> None:
         found = self.rules(report(lint=SKILL_PATHS + ["skills/elsewhere"]))
@@ -187,7 +193,7 @@ class MainTest(unittest.TestCase):
             self.assertEqual(self.run_main("--root", str(root), str(good)), (0, ""))
             code, out = self.run_main("--root", str(root), str(bad))
             self.assertEqual(code, 1)
-            self.assertEqual(len(out.splitlines()), 2)
+            self.assertEqual(len(out.splitlines()), len(SKILL_NAMES) - 3)
             self.assertEqual(self.run_main(str(Path(scratch) / "missing.json"))[0], 2)
 
     def test_skeleton_root_accepts_an_empty_skill_list(self) -> None:
@@ -207,7 +213,7 @@ class MainTest(unittest.TestCase):
             code, out, err = self.run_main_with_stderr("--root", str(root), str(path))
         self.assertEqual((code, out), (0, ""))
         notes = [line for line in err.splitlines() if "SW-LINT-002" in line]
-        self.assertEqual(len(notes), 5)
+        self.assertEqual(len(notes), len(SKILL_NAMES))
         self.assertTrue(all(line.startswith("check_scan: description lint (informational): ") for line in notes))
 
     def test_a_report_without_lint_exits_1(self) -> None:

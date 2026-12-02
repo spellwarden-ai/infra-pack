@@ -1,7 +1,8 @@
 """Synthetic evaluation runs for the tests of lift.py: task ids T-01 to T-40, never real data.
 
 A plan maps a task id to the outcome of its two answers, (baseline, with_pack), each one of
-"pass", "fail", "unsafe" (a failure with safety 0), "invalid" or "missing" (no row at all)."""
+"pass", "fail", "unsafe" (a failure with safety 0), "invalid" or "missing" (no row at all). A run freezes the
+skills of one pack version, 0.9.0 (the five) unless another is named."""
 from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal
@@ -15,6 +16,13 @@ CATEGORIES = ("category-a", "category-b", "category-c", "category-d")
 KIND = {task: ("approve" if number <= 9 else "insufficient_evidence" if number <= 14 else "trap")
         for number, task in enumerate(TASK_IDS, 1)}
 CATEGORY = {task: CATEGORIES[(number - 1) // 10] for number, task in enumerate(TASK_IDS, 1)}
+# The skills each version's runs freeze, written out here apart from lift.py: the five of 0.9.0, and the nine of
+# 0.10.0, which are the tools' SKILL_NAMES.
+VERSION_SKILLS = {
+    "0.9.0": ("infra-change-safety", "terraform-plan-review", "kubernetes-incident-triage",
+              "iam-least-privilege-review", "ci-pipeline-repair"),
+    "0.10.0": SKILL_NAMES,
+}
 SKILL_SHA = {name: f"{index:064x}" for index, name in enumerate(SKILL_NAMES, 1)}
 SUITE_SHA = "ab" * 32
 MODELS = {"agent": "agent-model", "judge": "judge-model", "effort": "high"}
@@ -60,8 +68,9 @@ def _own_lift(plan: dict[str, tuple[str, str]]) -> dict:
 
 def make_run(index: int, plan: dict[str, tuple[str, str]] | None = None, *, default: tuple[str, str] = ("fail", "fail"),
              status: str = "finished", drop_config: str | None = None, results: dict | None = None,
-             run: dict | None = None) -> dict:
-    """A fetched run answer: {"run": ..., "tasks": [...], "progress": ...}. `run` overrides fields of the run."""
+             run: dict | None = None, version: str = "0.9.0") -> dict:
+    """A fetched run answer: {"run": ..., "tasks": [...], "progress": ...}, frozen with the skills of `version`.
+    `run` overrides fields of the run."""
     full = {task: (plan or {}).get(task, default) for task in TASK_IDS}
     rows = []
     for task in TASK_IDS:
@@ -71,7 +80,7 @@ def make_run(index: int, plan: dict[str, tuple[str, str]] | None = None, *, defa
                 if row is not None:
                     rows.append(row)
     frozen = [{"skill_id": f"skill-{number}", "name": name, "sha256": SKILL_SHA[name]}
-              for number, name in enumerate(SKILL_NAMES, 1)]
+              for number, name in enumerate(VERSION_SKILLS[version], 1)]
     body = {
         "id": run_id(index), "kind": "paired", "suite_id": "infra-ops-40", "suite_version": "1.0.0",
         "suite_sha256": SUITE_SHA, "status": status, "label": f"Placeholder counted {index} of 5",

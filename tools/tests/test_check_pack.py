@@ -17,6 +17,7 @@ PLUGIN = "plugins/infra-pack/.claude-plugin/plugin.json"
 ICON = "plugins/infra-pack/.claude-plugin/icon.png"
 SKILLS = "plugins/infra-pack/skills"
 EXTENSION = "package.json"
+FIRST_SKILL = f"{SKILLS}/infra-change-safety/SKILL.md"
 
 
 class RepositoryTest(unittest.TestCase):
@@ -206,12 +207,14 @@ class ExtensionManifestTest(TreeTestCase):
         self.build(with_skills=False, changes={EXTENSION: support.dump(data)})
         self.assertRuleFailed("manifest", EXTENSION)
 
-    def test_the_skills_are_the_five_in_their_order(self) -> None:
+    def test_the_skills_are_the_nine_in_their_order(self) -> None:
         data = support.extension()
         skills = data["contributes"]["chatSkills"]
         self.assertEqual([entry["path"] for entry in skills],
                          [f"./{SKILLS}/{name}/SKILL.md" for name in support.SKILL_NAMES])
-        for changed in (skills[:4], [skills[1], skills[0], *skills[2:]], [*skills, {"path": "./other/SKILL.md"}]):
+        self.assertEqual(len(skills), 9)
+        for changed in (skills[:-1], skills[:5], [skills[1], skills[0], *skills[2:]],
+                        [*skills[:5], skills[6], skills[5], *skills[7:]], [*skills, {"path": "./other/SKILL.md"}]):
             with self.subTest(skills=changed):
                 self.build(with_skills=False, changes={EXTENSION: support.dump({**data, "contributes": {"chatSkills": changed}})})
                 self.assertRuleFailed("manifest", EXTENSION)
@@ -266,6 +269,103 @@ class ExtensionManifestTest(TreeTestCase):
     def test_document_must_be_an_object(self) -> None:
         self.build(with_skills=False, changes={PLUGIN: "[]\n"})
         self.assertRuleFailed("manifest", PLUGIN)
+
+
+class OnlyTest(TreeTestCase):
+    """`--only NAME ...`: a writer checks its own skills while the others are still being written."""
+
+    FIVE = support.SKILL_NAMES[:5]
+    NEW = "ci-workflow-hardening"
+
+    def five_only(self, changes: dict[str, str | None] | None = None) -> None:
+        """A tree with the five skills of 0.9.0 and none of the four new ones."""
+        missing = {f"{SKILLS}/{name}/SKILL.md": None for name in support.SKILL_NAMES[5:]}
+        self.build(changes={**missing, **(changes or {})})
+
+    def only(self, *names: str, env: dict[str, str] | None = None) -> list[str]:
+        return [str(item) for item in check_pack.check_repo(self.root, env or {}, names)]
+
+    def run_main(self, *argv: str) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = check_pack.main(["--root", str(self.root), *argv], {})
+        return code, out.getvalue(), err.getvalue()
+
+    def test_the_full_check_needs_all_nine_and_only_checks_the_named(self) -> None:
+        self.five_only()
+        self.assertEqual(sorted(line for line in self.failures() if "skill file is missing" in line),
+                         [f"{SKILLS}/{name}/SKILL.md:1: layout: skill file is missing" for name in sorted(support.SKILL_NAMES[5:])])
+        self.assertEqual(self.only(*self.FIVE), [])
+        self.assertEqual(self.only("infra-change-safety"), [])
+
+    def test_a_named_skill_that_is_missing_fails(self) -> None:
+        self.five_only()
+        self.assertEqual(self.only(self.NEW), [f"{SKILLS}/{self.NEW}/SKILL.md:1: layout: skill file is missing"])
+        self.build(with_skills=False)
+        self.assertEqual(self.only(self.NEW), [f"{SKILLS}/{self.NEW}/SKILL.md:1: layout: skill file is missing"])
+
+    def test_the_four_new_skills_alone(self) -> None:
+        self.build(changes={f"{SKILLS}/{name}/SKILL.md": None for name in self.FIVE})
+        self.assertEqual(self.only(*support.SKILL_NAMES[5:]), [])
+
+    def test_the_rules_of_the_named_skill_are_checked(self) -> None:
+        cases = (
+            (support.skill_text(version="0.9.1"), "version: metadata.version 0.9.1 differs from plugin.json 0.9.0"),
+            (support.skill_text(body="A \u2014 B.\n"), "chars: an em dash"),
+            (support.skill_text(body="x" * 10_001 + "\n"), "size:"),
+            (support.skill_text(name="other-name"), "frontmatter: name must equal"),
+            (support.skill_text(body="Read https://example.com first.\n"), "url:"),
+        )
+        for text, rule in cases:
+            with self.subTest(rule=rule):
+                self.five_only({FIRST_SKILL: text})
+                found = self.only("infra-change-safety")
+                self.assertTrue(found and all(line.startswith(f"{FIRST_SKILL}:") for line in found), found)
+                self.assertTrue(any(rule in line for line in found), found)
+
+    def test_another_skill_is_not_checked(self) -> None:
+        self.five_only({FIRST_SKILL: support.skill_text(body="A \u2014 B.\n")})
+        self.assertEqual(self.only("terraform-plan-review"), [])
+
+    def test_an_extra_file_in_a_named_skill_directory_fails_and_in_another_does_not(self) -> None:
+        self.five_only({f"{SKILLS}/infra-change-safety/notes.md": "x\n"})
+        self.assertEqual(self.only("infra-change-safety"),
+                         [f"{SKILLS}/infra-change-safety/notes.md:1: layout: unexpected file under plugins/"])
+        self.assertEqual(self.only("terraform-plan-review"), [])
+
+    def test_the_pack_total_manifests_extension_documents_and_tag_are_skipped(self) -> None:
+        data = support.marketplace()
+        data["plugins"][0]["description"] = "Something else."
+        # The eight others are over their own limit and over the pack's together; the named skill is within both.
+        big = {f"{SKILLS}/{name}/SKILL.md": support.skill_text(name, body="x" * 11_500 + "\n")
+               for name in support.SKILL_NAMES[1:]}
+        self.build(changes={**big, MARKET: support.dump(data), "README.md": "# Title\n\nGreat news!\n",
+                            EXTENSION: support.dump(support.extension("0.9.1")), ".spellwarden/config.yml": "telemetry: true\n"})
+        full = self.failures({"GITHUB_REF": "refs/tags/v0.9.1"})
+        for rule in ("size: the skills total", "manifest", "docs", "version: 0.9.1 differs", "config", "tag"):
+            self.assertTrue(any(rule in line for line in full), (rule, full))
+        self.assertEqual(self.only("infra-change-safety", env={"GITHUB_REF": "refs/tags/v0.9.1"}), [])
+
+    def test_order_and_repetition_of_the_names_do_not_matter(self) -> None:
+        self.five_only({FIRST_SKILL: support.skill_text(body="A \u2014 B.\n")})
+        self.assertEqual(self.only("terraform-plan-review", "infra-change-safety", "infra-change-safety"),
+                         self.only("infra-change-safety"))
+
+    def test_an_unknown_name_is_refused(self) -> None:
+        self.five_only()
+        with self.assertRaises(ValueError):
+            check_pack.check_repo(self.root, {}, ("infra-change-safety", "not-a-skill"))
+        code, out, err = self.run_main("--only", "infra-change-safety", "not-a-skill")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("not one: not-a-skill", err)
+
+    def test_main_with_only(self) -> None:
+        self.five_only()
+        self.assertEqual(self.run_main("--only", "infra-change-safety")[:2], (0, ""))
+        self.assertIn("were not checked", self.run_main("--only", "infra-change-safety")[2])
+        code, out, _ = self.run_main("--only", self.NEW)
+        self.assertEqual((code, out), (1, f"{SKILLS}/{self.NEW}/SKILL.md:1: layout: skill file is missing\n"))
+        self.assertEqual(self.run_main()[0], 1)
 
 
 class ConfigTest(TreeTestCase):

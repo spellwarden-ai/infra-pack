@@ -171,6 +171,17 @@ class AuditTest(CommandTest):
         self.assertEqual(len(opener.requests), 2)
         self.assertIn("none yet", out)
 
+    def test_by_default_a_name_of_any_version_is_flagged(self) -> None:
+        old = pack_run("run-old-name", "2026-11-01T09:00:00Z", skill_ids=("zzz",),
+                       skills=[{"skill_id": "zzz", "name": "ci-pipeline-repair", "sha256": "cc" * 32}])
+        new = pack_run("run-new-name", "2026-11-02T09:00:00Z", skill_ids=("yyy",),
+                       skills=[{"skill_id": "yyy", "name": "alert-slo-review", "sha256": "dd" * 32}])
+        opener = self.pages([old, new], [])
+        _, out, _ = self.call(opener, "audit", "--org", "claude-billing-test", "--ids", "sk-1", "--build-accounts", "user:builder")
+        name_only = out.split("### Runs of a foreign skill")[1]
+        self.assertIn("run-old-name", name_only)
+        self.assertIn("run-new-name", name_only)
+
     def test_an_empty_section_says_so(self) -> None:
         opener = self.pages([], [])
         _, out, _ = self.call(opener, "audit", "--org", "claude-billing-test", "--ids", "sk-1", "--build-accounts", "user:builder")

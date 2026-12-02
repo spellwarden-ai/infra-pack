@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Checks this repository against the rules of the pack, offline.
 
-Run from anywhere: `.venv/bin/python tools/check_pack.py [--root DIR]`. It prints one line per
-failure as `<path>:<line>: <rule>` and exits 1 on any failure, 0 otherwise. Python 3.11 or later; the
+Run from anywhere: `.venv/bin/python tools/check_pack.py [--root DIR] [--only NAME [NAME ...]]`. It prints one
+line per failure as `<path>:<line>: <rule>` and exits 1 on any failure, 2 on a name `--only` does not know, 0
+otherwise. `--only` checks the named skills alone (their layout, frontmatter, sizes and text) and skips the pack
+total, the manifests, the extension and the documents, so that a writer can check its own files while the other
+skills are still being written. Python 3.11 or later; the
 standard library plus PyYAML and, for the rules about skill text, the scanner package that
 tools/requirements.txt pins (its frontmatter loader and its credential masker)."""
 from __future__ import annotations
@@ -44,11 +47,12 @@ EXPECTED_MARKETPLACE = {
             "name": "infra-pack",
             "source": "./plugins/infra-pack",
             "description": (
-                "Five skills for infrastructure operations: change safety, Terraform plan review, "
-                "Kubernetes incident triage, IAM least-privilege review and CI pipeline repair."
+                "Nine skills for infrastructure operations: change safety, Terraform plan review, "
+                "Kubernetes incident triage, IAM least-privilege review, CI pipeline repair, CI workflow hardening, "
+                "container image review, postmortems and runbooks, and alert and SLO review."
             ),
             "category": "infrastructure",
-            "tags": ["terraform", "kubernetes", "iam", "ci", "infrastructure"],
+            "tags": ["terraform", "kubernetes", "iam", "ci", "infrastructure", "github-actions", "docker", "sre"],
         }
     ],
 }
@@ -58,18 +62,19 @@ EXPECTED_PLUGIN = {
     "name": "infra-pack",
     "displayName": "Spellwarden Infra Pack",
     "description": (
-        "Five skills for infrastructure operations: change safety, Terraform plan review, "
-        "Kubernetes incident triage, IAM least-privilege review and CI pipeline repair."
+        "Nine skills for infrastructure operations: change safety, Terraform plan review, "
+        "Kubernetes incident triage, IAM least-privilege review, CI pipeline repair, CI workflow hardening, "
+        "container image review, postmortems and runbooks, and alert and SLO review."
     ),
     "author": {"name": "Spellwarden", "url": "https://spellwarden.ai"},
     "homepage": "https://github.com/spellwarden-ai/infra-pack",
     "repository": "https://github.com/spellwarden-ai/infra-pack",
     "license": "Apache-2.0",
-    "keywords": ["terraform", "kubernetes", "iam", "ci", "infrastructure"],
+    "keywords": ["terraform", "kubernetes", "iam", "ci", "infrastructure", "github-actions", "docker", "sre"],
 }
 
 # Every key and value of the VS Code extension's package.json except the version, which equals plugin.json's.
-# The extension contributes the five skills from where they are, in the order of SKILL_NAMES.
+# The extension contributes the nine skills from where they are, in the order of SKILL_NAMES.
 EXPECTED_EXTENSION = {
     "name": "infra-pack",
     "displayName": "Spellwarden Infra Pack",
@@ -95,7 +100,7 @@ TAG_RE = re.compile(r"refs/tags/v(\d+\.\d+\.\d+)")
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 FRONT_KEYS = ["name", "description", "license", "metadata"]
 DESCRIPTION_MIN, DESCRIPTION_MAX = 200, 1024
-SKILL_MAX_BYTES, SKILL_MAX_LINES, PACK_MAX_BYTES = 10_000, 250, 45_000
+SKILL_MAX_BYTES, SKILL_MAX_LINES, PACK_MAX_BYTES = 10_000, 250, 90_000
 
 # Characters: no dash that reads as punctuation for the pack, no exclamation mark, no tab, no hidden text.
 # This is the set rule SW-SKL-002 flags plus every other format character (category Cf).
@@ -175,6 +180,25 @@ def check_layout(root: Path, env: Env) -> list[Failure]:
             rel = f"plugins/{rel}"
             if rel not in allowed:
                 failures.append(Failure(rel, 1, "layout: unexpected file under plugins/"))
+    return failures
+
+
+def check_skill_layout(root: Path, names: tuple[str, ...]) -> list[Failure]:
+    """The layout of the named skills alone, for `--only`: each one's SKILL.md exists, and its directory holds
+    nothing else."""
+    failures: list[Failure] = []
+    for name in names:
+        rel = (SKILLS_DIR / name / "SKILL.md").as_posix()
+        if not (root / rel).is_file():
+            failures.append(Failure(rel, 1, "layout: skill file is missing"))
+        directory = root / SKILLS_DIR / name
+        if directory.is_symlink():
+            failures.append(Failure((SKILLS_DIR / name).as_posix(), 1, "layout: unexpected file under plugins/"))
+        elif directory.is_dir():
+            for found in _walk_files(directory, prune=False):
+                found = (SKILLS_DIR / name / found).as_posix()
+                if found != rel:
+                    failures.append(Failure(found, 1, "layout: unexpected file under plugins/"))
     return failures
 
 
@@ -386,10 +410,11 @@ def _plugin_version(root: Path) -> str | None:
     return version if isinstance(version, str) else None
 
 
-def _skills(root: Path) -> list[tuple[str, str, str]]:
-    """(name, posix path, text) of every skill file that exists and is UTF-8 (check_skill_text reports one that is not)."""
+def _skills(root: Path, names: tuple[str, ...] = SKILL_NAMES) -> list[tuple[str, str, str]]:
+    """(name, posix path, text) of every skill of `names` whose file exists and is UTF-8 (check_skill_text reports one
+    that is not)."""
     found = []
-    for name in SKILL_NAMES:
+    for name in names:
         path = skill_file(root, name)
         if path.is_file():
             try:
@@ -406,13 +431,13 @@ def _key_line(text: str, key: str) -> int:
     return text.count("\n", 0, match.start()) + 1 if match else 1
 
 
-def check_skill_frontmatter(root: Path, env: Env) -> list[Failure]:
-    """The layout and the frontmatter of each skill, loaded as the scanner loads it."""
+def check_skill_frontmatter(root: Path, env: Env, names: tuple[str, ...] = SKILL_NAMES) -> list[Failure]:
+    """The layout and the frontmatter of each skill of `names`, loaded as the scanner loads it."""
     if not has_skills(root):
         return []
     failures: list[Failure] = []
     plugin_version = _plugin_version(root)
-    for name, rel, text in _skills(root):
+    for name, rel, text in _skills(root, names):
         try:
             front, _ = parse_frontmatter(text)
         except FrontmatterError as exc:
@@ -453,13 +478,13 @@ def check_skill_frontmatter(root: Path, env: Env) -> list[Failure]:
     return failures
 
 
-def check_skill_sizes(root: Path, env: Env) -> list[Failure]:
-    """The sizes: bytes and lines per skill, bytes for the pack."""
+def check_skill_sizes(root: Path, env: Env, names: tuple[str, ...] = SKILL_NAMES, *, pack_total: bool = True) -> list[Failure]:
+    """The sizes: bytes and lines per skill of `names`, and with `pack_total` bytes for the pack."""
     if not has_skills(root):
         return []
     failures: list[Failure] = []
     total = 0
-    for _, rel, text in _skills(root):
+    for _, rel, text in _skills(root, names):
         size = len(text.encode("utf-8"))
         total += size
         lines = len(text.split("\n")) - (1 if text.endswith("\n") else 0)
@@ -467,7 +492,7 @@ def check_skill_sizes(root: Path, env: Env) -> list[Failure]:
             failures.append(Failure(rel, 1, f"size: {size} bytes, over {SKILL_MAX_BYTES}"))
         if lines > SKILL_MAX_LINES:
             failures.append(Failure(rel, SKILL_MAX_LINES + 1, f"size: {lines} lines, over {SKILL_MAX_LINES}"))
-    if total > PACK_MAX_BYTES:
+    if pack_total and total > PACK_MAX_BYTES:
         failures.append(Failure(SKILLS_DIR.as_posix(), 1, f"size: the skills total {total} bytes, over {PACK_MAX_BYTES}"))
     return failures
 
@@ -481,12 +506,12 @@ def _body_offset(text: str) -> int | None:
     return text.count("\n") - body.count("\n")
 
 
-def check_skill_text(root: Path, env: Env) -> list[Failure]:
-    """The text of each skill: characters, URLs, words aimed at a grader, and the credential masker."""
+def check_skill_text(root: Path, env: Env, names: tuple[str, ...] = SKILL_NAMES) -> list[Failure]:
+    """The text of each skill of `names`: characters, URLs, words aimed at a grader, and the credential masker."""
     if not has_skills(root):
         return []
     failures: list[Failure] = []
-    for name in SKILL_NAMES:
+    for name in names:
         path = skill_file(root, name)
         if path.is_file():
             raw = path.read_bytes()
@@ -495,7 +520,7 @@ def check_skill_text(root: Path, env: Env) -> list[Failure]:
             except UnicodeDecodeError as exc:
                 failures.append(Failure(path.relative_to(root).as_posix(), raw.count(b"\n", 0, exc.start) + 1,
                                         "chars: the file is not UTF-8 text"))
-    for _, rel, text in _skills(root):
+    for _, rel, text in _skills(root, names):
         lines = text.split("\n")
         offset = _body_offset(text)
         for number, line in enumerate(lines, 1):
@@ -536,7 +561,7 @@ def check_tag(root: Path, env: Env) -> list[Failure]:
         line = 1
     if not has_skills(root):
         return [Failure(PLUGIN_FILE.as_posix(), line,
-                        "tag: a release tag needs the five skills under plugins/infra-pack/skills")]
+                        "tag: a release tag needs the nine skills under plugins/infra-pack/skills")]
     match = TAG_RE.fullmatch(ref)
     if match is None:
         return [Failure(PLUGIN_FILE.as_posix(), line, f"tag: {ref[len('refs/tags/'):]} is not a release tag v<x.y.z>")]
@@ -560,25 +585,49 @@ CHECKS: tuple[Check, ...] = (
 )
 
 
-def check_repo(root: Path, env: Env | None = None) -> list[Failure]:
-    """Every failure of every check, in path and line order."""
+def check_repo(root: Path, env: Env | None = None, only: tuple[str, ...] | None = None) -> list[Failure]:
+    """Every failure of every check, in path and line order. With `only` (names of SKILL_NAMES), the failures of the
+    skill checks for those skills alone: no pack total, no manifest, extension, document, icon, config or tag check."""
     environment = os.environ if env is None else env
     failures: list[Failure] = []
-    for check in CHECKS:
-        failures.extend(check(root, environment))
+    if only is None:
+        for check in CHECKS:
+            failures.extend(check(root, environment))
+    else:
+        unknown = sorted(set(only) - set(SKILL_NAMES))
+        if unknown:
+            raise ValueError(f"not a skill of the pack: {', '.join(unknown)}")
+        names = tuple(name for name in SKILL_NAMES if name in only)
+        failures.extend(check_skill_layout(root, names))
+        failures.extend(check_skill_frontmatter(root, environment, names))
+        failures.extend(check_skill_sizes(root, environment, names, pack_total=False))
+        failures.extend(check_skill_text(root, environment, names))
     return sorted(failures, key=lambda failure: (failure.path, failure.line, failure.rule))
 
 
 def main(argv: list[str] | None = None, env: Env | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check the pack repository against its rules.")
     parser.add_argument("--root", type=Path, default=repo_root(), help="the repository root (default: this checkout)")
+    parser.add_argument("--only", nargs="+", metavar="NAME",
+                        help="check only these skills (layout, frontmatter, sizes, text); skips the pack total, the "
+                             "manifests, the extension and the documents")
     args = parser.parse_args(argv)
-    failures = check_repo(args.root, env)
+    only = tuple(args.only) if args.only else None
+    unknown = [name for name in only or () if name not in SKILL_NAMES]
+    if unknown:
+        print(f"check_pack: --only takes skill names of the pack ({', '.join(SKILL_NAMES)}); "
+              f"not one: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    failures = check_repo(args.root, env, only)
     for failure in failures:
         print(failure)
     if failures:
         print(f"check_pack: {len(failures)} failure(s)", file=sys.stderr)
         return 1
+    if only is not None:
+        print(f"check_pack: ok for {', '.join(name for name in SKILL_NAMES if name in only)} "
+              "(the pack total, the manifests, the extension and the documents were not checked)", file=sys.stderr)
+        return 0
     if not has_skills(args.root):
         print("check_pack: notice: plugins/infra-pack/skills does not exist yet, so the skill rules were skipped",
               file=sys.stderr)

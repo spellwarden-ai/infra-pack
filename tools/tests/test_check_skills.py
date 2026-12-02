@@ -132,14 +132,30 @@ class SizeTest(TreeTestCase):
         self.build(changes={FIRST: support.skill_text(body="a\n" * (251 - head))})
         self.assertRuleFailed("size", FIRST)
 
+    def test_the_limits_and_the_order_of_the_skills(self) -> None:
+        self.assertEqual((check_pack.SKILL_MAX_BYTES, check_pack.SKILL_MAX_LINES, check_pack.PACK_MAX_BYTES),
+                         (10_000, 250, 90_000))
+        self.assertEqual(support.SKILL_NAMES, (
+            "infra-change-safety", "terraform-plan-review", "kubernetes-incident-triage", "iam-least-privilege-review",
+            "ci-pipeline-repair", "ci-workflow-hardening", "container-image-review", "postmortem-and-runbook",
+            "alert-slo-review"))
+
     def test_pack_total(self) -> None:
-        at_limit = {f"{SKILLS}/{name}/SKILL.md": sized(name, 9_000) for name in support.SKILL_NAMES}
+        # Nine skills at their own limit are exactly the pack's limit, so the total can only go over when a skill does:
+        # then both lines are shown, the skill's and the total.
+        at_limit = {f"{SKILLS}/{name}/SKILL.md": sized(name, 10_000) for name in support.SKILL_NAMES}
+        self.assertEqual(len(at_limit) * 10_000, check_pack.PACK_MAX_BYTES)
         self.build(changes=at_limit)
         self.assertClean()
         over = dict(at_limit)
-        over[FIRST] = sized("infra-change-safety", 9_001)
+        over[FIRST] = sized("infra-change-safety", 10_001)
         self.build(changes=over)
-        self.assertRuleFailed("size: the skills total", SKILLS)
+        self.assertEqual(self.failures(), [f"{SKILLS}:1: size: the skills total 90001 bytes, over 90000",
+                                           f"{FIRST}:1: size: 10001 bytes, over 10000"])
+
+    def test_the_total_is_not_shown_for_a_skill_over_its_limit_while_the_pack_is_under(self) -> None:
+        self.build(changes={FIRST: sized("infra-change-safety", 10_001)})
+        self.assertEqual(self.failures(), [f"{FIRST}:1: size: 10001 bytes, over 10000"])
 
 
 class TagTest(TreeTestCase):
