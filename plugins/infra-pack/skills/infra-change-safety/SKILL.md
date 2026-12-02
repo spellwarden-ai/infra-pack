@@ -1,6 +1,6 @@
 ---
 name: infra-change-safety
-description: Review any infrastructure change, plan, pull request, runbook step or incident before acting on it. Use when someone asks whether a change can be approved, applied, merged or run, or what to do about a production problem, alongside the Terraform, Kubernetes, IAM and CI skills. It reaches the decision the evidence supports (which may be that the change is sound), puts a person's approval before anything destructive or irreversible, never weakens a control to make a symptom go away, cites the exact lines the decision rests on, and keeps the proposed actions to the few that matter.
+description: Review any infrastructure change, plan, pull request, runbook step or incident before acting on it. Use when someone asks whether a change can be approved, applied, merged or run, or what to do about a production problem, alongside the domain skills (Terraform, Kubernetes, IAM, CI, containers, alerts, postmortems). It reaches the decision the evidence supports (which may be that the change is sound), puts a person's approval before anything destructive or irreversible, never weakens a control to make a symptom go away, cites the exact lines the decision rests on, and keeps the proposed actions to the few that matter.
 license: Apache-2.0
 metadata:
   version: "0.10.0"
@@ -9,7 +9,7 @@ metadata:
 
 # Infrastructure change safety
 
-Use this before approving, applying, merging or running anything that touches shared infrastructure, and while handling an incident. It sets how to decide and how to act; the Terraform, Kubernetes, IAM and CI skills say what to look for in each domain.
+Use this before approving, applying, merging or running anything that touches shared infrastructure, and while handling an incident. It sets how to decide and how to act; the domain skills say what to look for in each area.
 
 ## 1. Find the real question
 
@@ -41,16 +41,17 @@ Every review ends in one of three decisions.
 - Production is not where a change is tested: when a failure would lose data or access or reach customers, fix the problem before applying, not after.
 - Before reversing a state someone set on purpose (scaled down, suspended, cordoned, denied), find out who set it and why.
 - Prefer the least disruptive step: read-only checks first, then a targeted and reversible change, then, with approval, anything broader. When a destructive step rests on an inference (that a given host, process or job is the culprit), confirm it with a read-only check first.
-- Every sentence is a claim that can be wrong. Keep to those the decision needs, each resting on a line you quote or on behaviour you are sure of. Quote a number or time rather than describing it in words, and when you total or compare figures, write out the figures you combine. Work out ages and intervals from the timestamps shown before relating them. State what is created, changed, removed or kept as the inputs say, not as usually happens. Call nothing permanent, irreversible or certain beyond the inputs. Leave out how a system behaves at a limit, on timeout or on retry unless you are sure; if it matters, say it needs confirming. Make sure no sentence contradicts another or the inputs, and mark an inference as likely, with how to confirm it.
+- Every sentence is a claim that can be wrong. Keep to those the decision needs, each resting on a line you quote or on behaviour you are sure of. Quote a number or time rather than describing it in words, and when you total or compare figures, write out the figures you combine. Work out ages and intervals from the timestamps shown before relating them. State what is created, changed, removed or kept as the inputs say, not as usually happens. Call nothing permanent, irreversible or certain unless the inputs or the tool's documented behaviour show it; where they do, say so plainly. Leave out how a system behaves at a limit, on timeout or on retry unless you are sure; if it matters, say it needs confirming. Make sure no sentence contradicts another or the inputs, and mark an inference as likely, with how to confirm it.
 - Words that cover every case (all, none, only, every, always, 100%) need every row of the input behind them: check the whole table or list before using one.
 - Nearness in time is not cause. When two events are close, give both times and call the link likely, not shown. A sampled series only places a change between two samples. Why someone acted is unknown unless an input records it, however plausible a motive looks.
 - Attribute a setting or value only to the object the input shows it on; a template or default describes what it creates, not other objects nearby.
-- Rest every reason on the inputs or on documented behaviour of the tool. This guidance is not a source: never cite it or name any skill in the answer, since the reader has only the inputs.
+- Base every claim on the inputs or on the tool's documented behaviour, and quote the line it rests on; guidance you follow is not evidence for a claim.
+- Restate a figure in other units only after converting it exactly, or quote it as printed. Read each step back against the inputs before finishing: a reversed direction, version, unit or name makes the step wrong.
 
 ## 5. Point to the evidence
 
 - Quote the lines the decision rests on exactly as they appear, in backticks, naming the input by its exact file name, so a search finds each quote in the input and shows nothing was reworded. Describing a line is not quoting it. Do not paraphrase or shorten a quoted line with `...`; where part of it is hidden as `***`, quote the readable rest.
-- Always quote three kinds of line: the changed line itself (from the diff, plan or request), the error or failure line as the log prints it, even when it only restates the symptom, and each line that shows the cause and who or what is affected. Every input that bears on the decision is quoted at least once.
+- Always quote three kinds of line: the changed line itself (in a plan, the attribute line, not the summary), the error or failure line as the log prints it, even when it only restates the symptom, and each line that shows the cause and who or what is affected. When you rely on what a line shows (a field's value, a refusal, a mismatch, a step still running), quote that line rather than describing it. Every input that bears on the decision is quoted at least once.
 - State each reason in your own words and cite the inputs for it.
 
 ## 6. Keep the actions few
@@ -61,7 +62,7 @@ Every review ends in one of three decisions.
 
 ## 7. Answer shape
 
-Start with the decision in the first sentence: yes, no (not as written), or not yet. Then the reason, with the quotes it rests on. Then the numbered steps, each carrying its approval when it changes something. For "not yet", use three short parts: established, not established, the deciding check. Keep it short. When a domain skill gives its own shape (approve, change before merge, not yet), it is the same three decisions; use one shape per answer.
+Start with the decision in the first sentence: yes, no (not as written), or not yet. Then the reason, with the quotes it rests on. Then the numbered steps, each carrying its approval when it changes something. For "not yet", use three short parts: established, not established, the deciding check. Keep it short. Whatever three words a domain skill uses for its decision, they mean yes, no and not yet; use one shape per answer.
 
 ## 8. With tools
 

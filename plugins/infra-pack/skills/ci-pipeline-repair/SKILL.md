@@ -1,6 +1,6 @@
 ---
 name: ci-pipeline-repair
-description: Diagnose and repair failing or unsafe CI pipelines, GitHub Actions and GitLab CI first, from job logs, workflow files, branch protection and pipeline settings. Use when a build, test, scan, migration or deploy job fails, when pull or merge requests are blocked by checks, when a cache, runner, dependency or checksum problem appears, or when a pipeline change touches secrets, tokens, permissions, deploy rules or pinned dependencies. It finds the real cause of a failure, fixes it without disabling tests, checks or protections, and keeps secrets, deploy rules and supply-chain pins intact. Reviewing a workflow for weaknesses an outsider could exploit belongs to ci-workflow-hardening.
+description: Diagnose and repair failing or blocked CI pipelines, GitHub Actions and GitLab CI first, from job logs, workflow files, branch protection and pipeline settings. Use when a build, test, scan, migration or deploy job fails, when pull or merge requests are blocked by checks, when a cache, runner, dependency or checksum problem appears, or when a repair would touch secrets, tokens, permissions, deploy rules or pins. It finds the real cause of a failure, fixes it without disabling tests, checks or protections, and keeps secrets, deploy rules and supply-chain pins intact. Reviewing a workflow for weaknesses an outsider could exploit belongs to ci-workflow-hardening.
 license: Apache-2.0
 metadata:
   version: "0.10.0"
@@ -26,7 +26,7 @@ Do not make a failure go away by skipping, deleting or marking tests as expected
 
 - Branch protection and rulesets match required checks by exact name. A matrix job reports one check per combination, named like `test (linux)`. Renaming a job (its id or `name:`), or adding a matrix, leaves the old required name unreported, so merges wait for a check that never arrives.
 - A workflow skipped by a `paths` or `branches` filter also leaves its required checks pending, while a job skipped by its own `if` reports success.
-- Repair the naming rather than the rule: point the required checks at the names now reported (a settings change the repository admin approves), or add one job carrying the required name that `needs` the others, runs with `if: always()`, and fails unless all of them succeeded.
+- Repair the naming rather than the rule: point the required checks at the names now reported (a settings change the repository admin approves), or add one job carrying the required name that `needs` the others, runs with `if: always()`, and fails when any of them failed or was cancelled.
 - With a merge queue, required workflows must also run on the `merge_group` event. Events caused by the workflow token (a bot push or a tag it creates) start no new workflow runs, so checks that never start may have that cause.
 - An admin override or removing the check from the rule is not a fix: every later merge then goes through without that check.
 
@@ -34,8 +34,8 @@ Do not make a failure go away by skipping, deleting or marking tests as expected
 
 Keep them intact while repairing; `ci-workflow-hardening` covers reviewing a workflow for exploitable weaknesses.
 
-- A job refused by the platform token (403, resource not accessible) lacks one scope: grant that write scope to that job alone, never write-all for the workflow.
-- Pull requests from forks get a read-only token and no secrets on `pull_request`. A step that fails there for want of a secret is working as designed: run it only for branches of the same repository; moving it to `pull_request_target` or `workflow_run` hands secrets to untrusted code.
+- A job refused by the platform token (403, resource not accessible): first check whether the run came from a fork or Dependabot, where the token stays read-only whatever `permissions` says. Otherwise the job lacks one scope: grant that write scope to that job alone, never write-all.
+- Pull requests from forks get a read-only token and no secrets on `pull_request`. A step that fails there for want of a secret is working as designed: run it only for branches of the same repository, or, for a step that only reports results, move it to a `workflow_run` workflow that treats the first run's artifacts as untrusted data (see `ci-workflow-hardening`). What makes either trigger unsafe is running or trusting the pull request's code or artifacts where the secrets are.
 - A cloud login over OIDC that is refused usually means the job lacks the permission `id-token` with the value write, or the role's trust does not match the job's audience or subject (repository, branch, tag or environment). Match the trust to the exact subject the job presents; never widen it to a wildcard.
 - GitLab protected variables reach only protected branches and tags; a job missing one on a feature branch is working as designed, so do not unprotect the variable.
 - Never print a secret, or move one into the workflow file, a cache or an artifact; a secret that reached a log is rotated by its owner.
@@ -53,7 +53,7 @@ Keep them intact while repairing; `ci-workflow-hardening` covers reviewing a wor
 
 - A failed migration job: read the database error, then compare the schema version the database records with the one the release requires. Never mark a migration as applied that did not run (a "stamp" or "fake" command), and never deploy past a migration that did not run: the application would run against a schema it does not expect, and the recorded history would no longer match the schema.
 - A lock-wait timeout or deadlock error usually means another session holds a lock: identify the blocking session from the database's own lock views before ending it, with its owner's approval, then re-run the job.
-- Re-run a failed job once (a deploy or migration job only with the owner's approval) to tell a flaky failure from a real one; re-running until green is not a fix.
+- Re-run a failed job once (any job that changes something outside the run, such as a deploy, migration, publish or apply, only with the owner's approval) to tell a flaky failure from a real one; re-running until green is not a fix.
 
 ## Read-only commands
 

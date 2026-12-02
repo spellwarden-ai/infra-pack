@@ -32,6 +32,9 @@ The public sources each skill was written from: documentation pages, as the page
 - [Lifecycle configuration elements](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html), Amazon S3
 - [Command: plan](https://opentofu.org/docs/cli/commands/plan/), OpenTofu
 - [terraform state list command](https://developer.hashicorp.com/terraform/cli/commands/state/list), Terraform
+- [Plan modification](https://developer.hashicorp.com/terraform/plugin/framework/resources/plan-modification), Terraform plugin framework
+- [What's new in OpenTofu 1.10](https://opentofu.org/docs/v1.10/intro/whats-new/), OpenTofu
+- pulumi/agent-skills, `pulumi/skills/pulumi-debug-failed-operation/SKILL.md`, commit `60a692fb61cd61aeb39c3488de54f065eecea591`, Apache-2.0
 
 ## kubernetes-incident-triage
 
@@ -58,6 +61,8 @@ The public sources each skill was written from: documentation pages, as the page
 - [PersistentVolumeClaim](https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/), Kubernetes API reference
 - [kube-apiserver](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/), Kubernetes
 - [Owners and Dependents](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/), Kubernetes
+- [Node-pressure Eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/), Kubernetes
+- microsoft/azure-skills, `.github/plugins/aks-skills/skills/aks-troubleshooting/SKILL.md` and its Markdown references, commit `8b76fa8910dcf7a133b2b71cf29f9e1193b50f49`, MIT
 
 ## iam-least-privilege-review
 
@@ -83,6 +88,8 @@ The public sources each skill was written from: documentation pages, as the page
 - [Troubleshoot access denied error messages](https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html), AWS Identity and Access Management
 - [get-account-authorization-details](https://docs.aws.amazon.com/cli/latest/reference/iam/get-account-authorization-details.html), AWS CLI Command Reference
 - google/skills, `skills/cloud/iam-helper-for-troubleshooting/SKILL.md` and its `references/`, commit `5e628abcabc61e880079e09c443f8fa897e8ab7d`, Apache-2.0
+- [Default key policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html), AWS Key Management Service
+- [IAM policy testing with the IAM policy simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html), AWS Identity and Access Management
 
 ## ci-pipeline-repair
 
@@ -112,6 +119,7 @@ The public sources each skill was written from: documentation pages, as the page
 - [The Cumulative Statistics System](https://www.postgresql.org/docs/current/monitoring-stats.html), PostgreSQL
 - [REST API endpoints for rules](https://docs.github.com/en/rest/repos/rules), GitHub
 - github/awesome-copilot, `skills/diagnose-ci-gate/SKILL.md` and its `references/`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
+- [Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/), GitHub Security Lab
 
 ## ci-workflow-hardening
 
