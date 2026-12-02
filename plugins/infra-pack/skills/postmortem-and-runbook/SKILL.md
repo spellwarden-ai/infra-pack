@@ -31,7 +31,7 @@ A postmortem explains how the system allowed an incident and what will change so
 ## 4. Find the contributing factors
 
 - Incidents happen when a trigger (a deploy, a traffic change, an expiring certificate) meets conditions already present (a missing limit, a shared dependency, retries that multiply load, a gap in testing). List each factor that, if absent, would have prevented the incident or made it smaller, with its evidence. A single root cause sentence tends to end the analysis too early.
-- Keep asking why the system made this possible and why nothing stopped it, until the answer is a property of a system or process you can change. "Human error" is where that questioning starts: ask what made the action easy, its effect invisible, or the safeguard absent.
+- For each factor, ask what in the design, tooling or process let it through and what should have caught it, and follow each answer down until it names something a team can change: a default, a check, an alert, a procedure. Where a person's action is part of the story, ask what made that action easy to take, its effect hard to see, or its safeguard missing; the answer to that is the factor.
 - Mark each factor confirmed or suspected, and say how a suspected one would be confirmed.
 - Describe actions and the information available at the time ("the deploy tool reported success while half the hosts failed"), not people's qualities. Use roles rather than names where the culture expects it.
 
@@ -43,9 +43,9 @@ A postmortem explains how the system allowed an incident and what will change so
 
 ## 6. Action items
 
-- Each factor and each detection or response gap gets an item, or a recorded decision to accept the risk and why.
+- Each factor and each detection or response gap the evidence shows gets an item, or a recorded decision to accept the risk and why. These items are the postmortem's own content; the limit of a few steps in `infra-change-safety` is about actions on a live system.
 - Each item is a specific deliverable (which service, which check, which threshold), with one named owner, a priority, a tracking ticket and a due date. Leave an unknown owner or ticket marked open; never invent one.
-- Prefer items that remove the class of failure through the system: validation, limits, safe defaults, automated checks, staged rollout, faster rollback. A reminder, more training or "be careful" changes nothing durable. Cover all three: make it less likely, see it sooner, recover faster.
+- Prefer items that remove the class of failure through the system: validation, limits, safe defaults, automated checks, staged rollout, faster rollback. A reminder, more training or "be careful" changes nothing durable. Across the items, aim to make the failure less likely, seen sooner and recovered from faster, where the evidence shows a gap in each.
 - Few completed items beat a long list that is never done. "Improve monitoring" is not an item until it names the signal and the alert.
 - An item never weakens a control to avoid a repeat page; loosening an alert needs evidence and its owner's approval.
 
@@ -65,4 +65,4 @@ Check that every claim has a source, that durations match the timestamps, that i
 
 ## 9. Answer shape
 
-When writing, lead with a short summary (what happened, user impact, current state), then impact, timeline, contributing factors, detection and response, action items and open questions, each kept brief. When reviewing, give the decision first (ready, or not yet with the gaps), then the evidence for each gap, then the fixes.
+Answer the question asked, in the short shape: the decision or finding first, then the evidence with its source, then the steps or items. A narrower question (the cause, the impact, the action items, one section of a draft) gets that part alone. Only when a whole postmortem document is requested does it take the usual sections (summary, impact, timeline, contributing factors, detection and response, action items, open questions), each brief. A review starts with the decision: ready, or not ready with the gaps that block it.
