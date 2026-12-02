@@ -144,6 +144,9 @@ The public sources each skill was written from: documentation pages, as the page
 - [Protected environments](https://docs.gitlab.com/ci/environments/protected_environments/), GitLab
 - [Use CI/CD configuration from other files](https://docs.gitlab.com/ci/yaml/includes/), GitLab
 - [Audit Rules](https://docs.zizmor.sh/audits/), zizmor
+- [Managing GitHub Actions settings for a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository), GitHub
+- [actions/checkout README](https://github.com/actions/checkout), GitHub Actions
+- [CI/CD components](https://docs.gitlab.com/ci/components/), GitLab
 - github/awesome-copilot, `skills/github-actions-hardening/SKILL.md` and its `references/`, commit `c6c7ee0fccacd621aa968a4aa2a486caafe6e794`, MIT
 - getsentry/skills, `skills/gha-security-review/SKILL.md` and its `references/`, commit `a582c51ee29d0f35e6ac321340796f77d43da733`, Apache-2.0
 - trailofbits/skills, `plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md` (ideas only), commit `149d7b21f4067765b82e67029730b42d228ef4b4`, CC-BY-SA-4.0
@@ -155,6 +158,8 @@ The public sources each skill was written from: documentation pages, as the page
 - [Build secrets](https://docs.docker.com/build/building/secrets/), Docker
 - [Build context](https://docs.docker.com/build/concepts/context/), Docker
 - [Checking your build configuration](https://docs.docker.com/build/checks/), Docker
+- [Custom Dockerfile syntax](https://docs.docker.com/build/buildkit/frontend/), Docker
+- [Docker Engine 20.10 release notes](https://docs.docker.com/engine/release-notes/20.10/), Docker
 - [SecretsUsedInArgOrEnv](https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/), Docker build checks
 - [Dockerfile reference](https://docs.docker.com/reference/dockerfile/), Docker
 - [Provenance attestations](https://docs.docker.com/build/metadata/attestations/slsa-provenance/), Docker
@@ -200,6 +205,7 @@ The public sources each skill was written from: documentation pages, as the page
 - [Query functions](https://prometheus.io/docs/prometheus/latest/querying/functions/), Prometheus
 - [Metric and label naming](https://prometheus.io/docs/practices/naming/), Prometheus
 - [promtool](https://prometheus.io/docs/prometheus/latest/command-line/promtool/), Prometheus
+- [HTTP API](https://prometheus.io/docs/prometheus/latest/querying/api/), Prometheus
 - [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/), Prometheus
 - [Configuration](https://prometheus.io/docs/alerting/latest/configuration/), Prometheus Alertmanager
 - [Alertmanager README (amtool)](https://github.com/prometheus/alertmanager), Prometheus

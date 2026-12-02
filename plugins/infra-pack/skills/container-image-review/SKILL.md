@@ -1,6 +1,6 @@
 ---
 name: container-image-review
-description: Review Dockerfiles, image build settings and compose files for what ends up in the image and how it runs. Use this when a Dockerfile, .dockerignore, build workflow or compose file is added or changed, when an image grows or gains vulnerabilities, or when someone proposes cleaning up images, containers or volumes. It checks base images pinned by digest and kept small, multi-stage builds that leave tools and secrets behind, a non-root user, secrets kept out of layers, build arguments and history, pinned packages, a build context that excludes credentials and history, health checks and signal handling, and what a change does to size and attack surface. Deleting images, volumes or containers is proposed only with a person's approval.
+description: Review Dockerfiles, image build settings and compose files for what ends up in the image and how it runs. Use this when a Dockerfile, .dockerignore, compose file or image build settings (targets, build arguments, secrets, cache options) are added or changed, when an image grows or gains vulnerabilities, or when someone proposes cleaning up images, containers or volumes. It checks base images pinned by digest and kept small, multi-stage builds that leave tools and secrets behind, a non-root user, secrets kept out of layers, build arguments and history, pinned packages, a build context that excludes credentials and history, health checks and signal handling, and what a change does to size and attack surface. Deleting images, volumes or containers is proposed only with a person's approval. The CI workflow file that runs the build is reviewed for exploitable weaknesses with ci-workflow-hardening.
 license: Apache-2.0
 metadata:
   version: "0.10.0"
@@ -15,7 +15,7 @@ An image keeps everything its build put into it: the base system, every package,
 
 - Pin the base by its tag followed by `@sha256:<digest>`, so every rebuild starts from the same bytes; tags such as `latest` or a major version move. Pair the pin with an update bot (Dependabot, Renovate) so security fixes still arrive. For multi-platform images, pin the index digest, not one platform's manifest.
 - Use the smallest base that runs the program: a slim variant, a distroless image, or `scratch` for a static binary. Every package left out is one less to patch. Moving to a musl-based image such as Alpine can break native modules and change DNS behaviour; check before switching.
-- Prefer official or verified publishers, or the organisation's own base images from its registry.
+- Prefer official or verified-publisher images, or the organisation's own base images from its registry: their publisher is known and rebuilds them when fixes land, while an image from an unknown account, or under a name one letter off a popular one, can hold anything.
 
 ## 2. What reaches the final stage
 
@@ -47,7 +47,7 @@ An image keeps everything its build put into it: the base system, every package,
 ## 6. User and privileges
 
 - The final image runs as a non-root user, set with `USER` and a numeric UID and GID after files are in place; Kubernetes can enforce `runAsNonRoot` only for a numeric user. Files the process writes are owned by that user; its code stays root-owned and read-only to it. No `sudo` in the image.
-- A non-root process cannot bind ports below 1024 without a capability; listen on a higher port.
+- Docker has let a non-root process bind ports below 1024 since 20.10, but other runtimes and hardened settings may still refuse it without an added capability; a port above 1024 works everywhere.
 - In compose or run settings these undo isolation: `privileged: true`, the Docker socket mounted into a container (root on the host), host network or PID namespace, added capabilities, and bind mounts of host system paths. Prefer dropping all capabilities and adding back only what is needed, a read-only root filesystem with a tmpfs for scratch, and the `no-new-privileges` security option.
 - A published port listens on every interface by default, and Docker's packet rules bypass host firewalls such as ufw. Bind internal services such as `db` to `127.0.0.1`, or leave them unpublished on an internal network.
 - Literal credentials under `environment:` show in `docker inspect`; use file-backed compose secrets.
@@ -72,10 +72,11 @@ Deleting images, containers, volumes or build cache cannot be undone: volume dat
 docker history --no-trunc app:candidate
 docker image inspect --format '{{.Config.User}} {{json .Config.ExposedPorts}}' app:candidate
 docker buildx imagetools inspect example.com/app:candidate
-docker buildx build --check .
 docker system df
 hadolint Dockerfile
 ```
+
+BuildKit's build checks (`docker buildx build --check`) are not in that list: they send the context to the builder and run the frontend image that the Dockerfile's `# syntax` line names. Run them only when that line is absent or names the official `docker/dockerfile` image, and on a file from an outside contributor only with a person's approval.
 
 ## Answer shape
 
