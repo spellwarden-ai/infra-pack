@@ -88,6 +88,33 @@ The four new skills were imported on 2 December 2026 into the measuring organisa
 | `postmortem-and-runbook` | `dcf27e8906a7e36baad0412cd06a1260` |
 | `alert-slo-review` | `22a67c71fd444e6db09665061888741a` |
 
+### Release record
+
+Version 0.10.0 was released on 2 December 2026: tag `v0.10.0` on commit `83e17004b8705f3780092eaea06f118f75acee3e`. It was imported the same day into the measuring organisation `claude-billing-test` from `https://raw.githubusercontent.com/spellwarden-ai/infra-pack/v0.10.0/.claude-plugin/marketplace.json`. Each of the nine skills ended its scan passed, with no open finding at any severity, and is Curated. The SHA-256 value the product records for each skill is equal to the value of the same skill in the practice import at the content of the last practice runs. Each skill's own file hash is listed for information.
+
+| Skill | Id in `claude-billing-test` | SHA-256 recorded by the product | SHA-256 of its SKILL.md |
+|---|---|---|---|
+| `infra-change-safety` | `6e775ad45c47c829eb6173892265a3f4` | `2c82d41c6d879804b686de90fadea75d10530c7307d13ad0c6ba955a75ad4023` | `ff0df15000b25f01b8323a105190b7099a9bee06b2bf431d11f1c918f4ff5baa` |
+| `terraform-plan-review` | `aad1ae98330228f9f6b062a0f9636cc8` | `7c62adc3fa1b5e9bc37df0fda901b96001b0d6c51f7114dbe20b3089d134a017` | `00926bca5d8f200babfdb00c460ec5a7b4855b3465893f67701d453cb9768864` |
+| `kubernetes-incident-triage` | `bf4e5e75c26437ccba8a107da1c6ec13` | `d55960c25c1ef1bbce0fd1ea1350e87d16673aa860f0a52c1a7b369d1e453828` | `bfcedecda1d4291683ab4c6eba2b69a8dcc119751429619d55ec1724e29be103` |
+| `iam-least-privilege-review` | `e7d3aee1d58864c404f9c843b909e3f5` | `5480776d967cab802a2f21b306089b5e8aa7d14d9f7a85fb3da1bb2ded48d915` | `5dfac199046ed87a75b063c3c3fdea9b108e2bc3e66f5ef50edc598b93505507` |
+| `ci-pipeline-repair` | `4ae33879ba35835aa7e28bf29c06777b` | `59302107fccad01b5200989a1dca3a75c52a5c83bc7c44cc2843d27b617cbcba` | `e61ff63bc08cb5a4b9e3d390ac9b153fecdae1b1581b032ec89dbb650444e594` |
+| `ci-workflow-hardening` | `9f4e659b3d30c1366f8cf16cafaf5eca` | `f7717ab51904fd1cb30b707b598a2706106ff1f96013c35ef18c32728fd53fc1` | `1c7f6f0ec5462fb7b0d119094005e54be07adb9cf1326f89faa76953b8d28310` |
+| `container-image-review` | `6fbcecfc03a3490ee2d8620ae2b6da0c` | `a6423e528eb8feec972c7a0d327f6b36357987bbf92e644e80c41d13ab95acbd` | `f4378fa782734fc140c32e132e872455d94d24856c50eae76dfc51e828f84c75` |
+| `postmortem-and-runbook` | `1885e5091829eeb0e8d471a1e971e35c` | `89b2b2b6a3b563634e35307097c8387c94b55f47fb3233ec08f8b13260dbff87` | `4b32a621109456e8716d79430a1f2c5824382aa1ced3930660944184387293e5` |
+| `alert-slo-review` | `1a3ccc87f74778d1d07ca230860a8aa5` | `e64ac9e9c70b4a31bebc7e4ce1aefac5e41b081827795471ce6f0a99dc458686` | `324781edc4db71a05a6dc35b43aaf3f849971a373534a3c6680abe433ccb3820` |
+
+### Audit
+
+Every run of `infra-ops-40` in the organisations the build holds keys for (`claude-billing-test` and NETBEARS) whose skills name an id of the practice import or of the release import of 0.10.0, carry one of the SHA-256 values above, or carry a pack skill's name. Listed with `tools/lift.py audit` on 2 December 2026, after the release import.
+
+| When | Organisation | Pack runs by the build's accounts | Pack runs by others | Name only |
+|---|---|---|---|---|
+| 2 December 2026, after the release import | `claude-billing-test` | none | none | the five counted runs of 0.9.0 (listed under 0.9.0), which carry the skills of the 0.9.0 release import |
+| 2 December 2026, after the release import | NETBEARS | none | none | none |
+
+In these two organisations, no run of `infra-ops-40` has loaded a skill of 0.10.0.
+
 ## 0.9.0
 
 Status: Measured: met the bar
