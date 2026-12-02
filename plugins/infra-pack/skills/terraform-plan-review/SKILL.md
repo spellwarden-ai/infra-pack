@@ -37,7 +37,7 @@ Replacing or destroying these loses something the new resource does not bring ba
 
 Such a plan is not safe to apply until the intent explains it, a checked backup exists, the consumers are known, and an owner approves the loss. With `create_before_destroy`, a replacement whose name must be unique fails or collides; check the name.
 
-Not every replacement is a loss. Some resources are immutable by design, so a change creates a new version (task definitions, launch template versions, function versions, objects with hashed names); that is the normal deploy path. Read from the plan what happens to the old version (a destroy deregisters or removes it), and weigh how consumers move to the new one and what keeps serving meanwhile, not the word "replaced". A value shown as `(known after apply)` stays unknown in the review.
+Not every replacement is a loss. Some resources are immutable by design, so a change creates a new version (task definitions, launch template versions, function versions, objects with hashed names); that is the normal deploy path. Read from the plan what happens to the old version (a destroy deregisters or removes it unless the resource is set to keep it), and weigh how consumers move over and what keeps serving meanwhile, not the word "replaced". A value shown as `(known after apply)` stays unknown in the review.
 
 ## Refactors, imports and removals
 
