@@ -22,8 +22,8 @@ A plan is Terraform's prediction of the API calls it will make, computed from th
 ## Match every change to the intent
 
 - List each resource address with its action; a change the intent does not explain blocks approval until it is explained.
-- Check the scope of what is added or changed. A rule or policy with an empty or missing filter, prefix, selector or condition applies to everything it can reach (a firewall rule open to `0.0.0.0/0`, a policy on `*`), and the configuration sets that scope, not a comment or a title.
-- An omitted argument takes the provider's default, which may not be what the author assumes.
+- Check the scope of what is added or changed: a rule or policy with an empty or missing filter, prefix, selector or condition applies to everything it can reach (`0.0.0.0/0`, `*`), and the configuration sets that scope, not a comment or a title.
+- An omitted argument takes the provider's default, which the author may not expect.
 - Changing a resource name, a module address, `count` to `for_each`, or the keys of a `for_each` re-keys resources: Terraform destroys the old address and creates a new one unless a `moved` block or a state move maps them. Removing one item from a list used with `count` shifts every later index, so those resources change or are replaced; stable `for_each` keys avoid it.
 - A plan can change with no code change when an input moves (a data source picking the latest image, a version range, a module source on a branch); pin them, and review a replacement they cause.
 
@@ -37,11 +37,11 @@ Replacing or destroying these loses something the new resource does not bring ba
 
 Such a plan is not safe to apply until the intent explains it, a checked backup exists, the consumers are known, and an owner approves the loss. With `create_before_destroy`, a replacement whose name must be unique fails or collides; check the name.
 
-Not every replacement is a loss. Some resources are immutable by design, so a change creates a new version (task definitions, launch template versions, function versions, objects with hashed names); that is the normal deploy path. Read from the plan what happens to the old version, and weigh how consumers move to the new one and what keeps serving meanwhile, not the word "replaced".
+Not every replacement is a loss. Some resources are immutable by design, so a change creates a new version (task definitions, launch template versions, function versions, objects with hashed names); that is the normal deploy path. Read from the plan what happens to the old version (a destroy deregisters or removes it), and weigh how consumers move to the new one and what keeps serving meanwhile, not the word "replaced". A value shown as `(known after apply)` stays unknown in the review.
 
 ## Refactors, imports and removals
 
-- A pure refactor plans zero adds and zero destroys, each resource shown as `has moved to`. Use `moved` blocks (Terraform 1.1 or later). A destroy and create pair in a refactor means a missing `moved` block, and applying it recreates real resources.
+- A pure refactor plans no adds or destroys, each resource shown as `has moved to`. Use `moved` blocks (Terraform 1.1 or later). A destroy and create pair in a refactor means a missing `moved` block, and applying it recreates real resources.
 - `import` blocks (1.5 or later) bring existing resources under management; the plan must show the import and no change beyond the intended one.
 - To stop managing a resource without destroying it, use a `removed` block with `lifecycle { destroy = false }` (1.7 or later). OpenTofu before 1.10 takes no `lifecycle` there and always forgets. Deleting the resource block alone plans a destroy.
 
@@ -73,7 +73,7 @@ Say so in the review when it matters:
 - Data inside resources: objects a lifecycle or retention rule will delete later, rows a schema change drops.
 - Who depends on the resource: clients, callers and other stacks outside this configuration. Narrowing any limit refuses the requests that need more; check access logs, audit trails and the consumers' own configuration.
 - Runtime behaviour of an in-place update: some restart, reboot or briefly drop connections; some wait for a maintenance window unless applied immediately.
-- Changes made after the plan, other runs on the same state, partial failure mid-apply, and values that are `(known after apply)`.
+- Changes made after the plan, other runs on the same state, and partial failure mid-apply.
 
 ## When it is safe to apply
 
