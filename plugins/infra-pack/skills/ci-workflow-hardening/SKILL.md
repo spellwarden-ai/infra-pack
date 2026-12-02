@@ -14,7 +14,7 @@ A workflow runs code with a token, secrets and sometimes cloud access. Read it a
 ## 1. Who can start each workflow
 
 - List every trigger under `on:` and who can fire it. `push` to a protected branch, `schedule` and `workflow_dispatch` need write access. `pull_request` from a fork runs the fork's code with a read-only token and no secrets, which is safe on hosted runners with the default fork settings; a private repository can be set to give fork pull requests write tokens or secrets, so check.
-- `issue_comment`, `issues`, `discussion`, `pull_request_target` and `workflow_run` run the base branch's definition with its secrets and a token that may write, yet anyone who can open an issue or pull request can start them. Treat them as privileged.
+- `issue_comment`, `issues`, `discussion`, `pull_request_target` and `workflow_run` run the default branch's definition with its secrets and a token that may write, yet anyone who can open an issue or pull request can start them. Treat them as privileged.
 - Review a reusable workflow or composite action against its most privileged caller, since it runs with that caller's trigger, token and the secrets it passes.
 - `github.actor` is whoever caused the event (such as a bot pushing to the branch), not the code's author; gate comment commands on `github.event.comment.author_association` (owner, member or collaborator).
 
