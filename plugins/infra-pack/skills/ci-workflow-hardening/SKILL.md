@@ -55,7 +55,7 @@ A workflow runs code with a token, secrets and sometimes cloud access. Read it a
 ## 7. Runners, caches and artifacts
 
 - Self-hosted runners never run fork pull request jobs of a public repository: a reused runner keeps files, processes and credentials between jobs and reaches internal networks. Prefer ephemeral runners in groups limited to named repositories.
-- A cache is input, not truth. A job running outsider code in the base branch's context (`pull_request_target` or `issue_comment` with a checkout) can save entries a release job on the default branch later restores: save no caches from such jobs, and build releases without them.
+- A cache is input, not truth. A job running outsider code in the default branch's context (`pull_request_target` or `issue_comment` with a checkout) can save entries a release job on the default branch later restores: save no caches from such jobs, and build releases without them.
 - An artifact from a fork's run is outsider data: extract it into its own scratch directory, check names and paths, and never execute, source or install anything from it or let it overwrite what the job runs.
 
 ## 8. GitLab CI
