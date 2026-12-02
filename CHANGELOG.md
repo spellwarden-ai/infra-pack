@@ -2,7 +2,7 @@
 
 One entry per version, newest first. The text of an entry is the text of the release notes.
 
-## 0.10.0 (unreleased)
+## 0.10.0 (2 December 2026)
 
 - Four new skills, so the pack holds nine: `ci-workflow-hardening` (GitHub Actions workflows and actions reviewed for weaknesses an attacker can use), `container-image-review` (Dockerfiles, image builds and compose files), `postmortem-and-runbook` (blameless postmortems and the runbooks that follow) and `alert-slo-review` (alert rules, SLOs and paging).
 - The five skills of 0.9.0 revised, each within its scope, with practice from public documentation and from skills that vendors publish.
