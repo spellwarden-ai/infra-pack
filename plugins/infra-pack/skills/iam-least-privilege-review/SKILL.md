@@ -13,7 +13,7 @@ Assess a policy by what it allows, not by its name, its comment or the ticket th
 
 ## How AWS decides
 
-Every request starts denied. An `Allow` in an applicable policy grants it, and any explicit `Deny` wins over every `Allow`. Service control policies, resource control policies, permissions boundaries and session policies never grant access; they only narrow what other policies allow. Within one account, either an identity policy or a resource policy can grant access, except that a role's trust policy and a KMS key policy must allow the principal themselves; across accounts, both the caller's identity policy and the resource's policy (for a role, its trust policy) must allow it.
+Every request starts denied. An `Allow` in an applicable policy grants it, and any explicit `Deny` wins over every `Allow`. Service control policies, resource control policies, permissions boundaries and session policies never grant access; they only narrow what other policies allow. Within one account, either an identity policy or a resource policy can grant access, except for a role's trust policy and a KMS key policy: they must allow the principal or its account, and when they allow only the account, an identity policy must allow the action too; across accounts, both the caller's identity policy and the resource's policy (for a role, its trust policy) must allow it.
 
 ## Read each statement
 
@@ -27,7 +27,7 @@ Every request starts denied. An `Allow` in an applicable policy grants it, and a
 
 ## Compare with the need
 
-- Write down what the workload must do (which actions on which resources) from the request and from real use: CloudTrail events, IAM last accessed information, Access Analyzer policy generation. Grant that, scoped to the exact resources, and say what the reviewed policy grants beyond it.
+- Write down what the workload must do (which actions on which resources) from the request and from real use (CloudTrail, last accessed information, Access Analyzer). Grant that, scoped to the exact resources, and say what the reviewed policy grants beyond it.
 - Name what is missing too. A policy that is too narrow fails in production: `kms:Decrypt` for data encrypted with a customer managed key, `s3:ListBucket` so that a missing object returns 404 rather than 403, `iam:PassRole` to hand a role to a service.
 - Read "read-only" literally. A managed policy such as `ReadOnlyAccess` allows Get, List, Describe and similar actions across services, and many of those read data, such as object contents and table items. For a review of configuration only, use a configuration-scoped policy (for example `SecurityAudit` or `ViewOnlyAccess`, both AWS managed, or a policy of your own), deny data reads explicitly where data must stay out of reach, and test the result against both the access it must keep and the access it must refuse.
 - Approve a policy that already matches the need, and explain why any warning raised against it does not apply.
@@ -36,7 +36,7 @@ Every request starts denied. An `Allow` in an applicable policy grants it, and a
 
 - Read the whole AccessDenied message: it names the caller, the action and the resource, and for most services it says whether no identity-based or resource-based policy allows the action or an explicit deny refuses it, and in which kind of policy (service control, resource control, permissions boundary, session, VPC endpoint, trust or resource policy). When several deny, it names only one, so check the others too.
 - Fix the policy the message points to with the narrowest grant the need calls for. An explicit deny or a guardrail is changed only by its owner, with approval, never removed to clear the error.
-- If the policies already allow the call (a simulation says allowed), say so and look elsewhere: the role actually assumed, a condition the request fails (network, endpoint, MFA, tags), or a key policy for encrypted data.
+- A simulation covers identity policies, boundaries and service control policies; check the resource's policy, resource control policies, the endpoint policy and the request's condition values yourself. If all of them allow the call, look at the role actually assumed or a key policy for encrypted data.
 
 ## Escalation paths
 
