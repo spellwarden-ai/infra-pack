@@ -79,7 +79,14 @@ The limits stated above for 0.9.0 hold for this version too: the process is a ru
 
 ### Practice import (for the audit)
 
-The practice ids of the four new skills are recorded when they are imported.
+The four new skills were imported on 2 December 2026 into the measuring organisation `claude-billing-test` from the branch `practice` (`https://raw.githubusercontent.com/spellwarden-ai/infra-pack/practice/.claude-plugin/marketplace.json`), the same import that keeps the five skills' practice ids of 0.9.0 (listed under 0.9.0 below). They are rescanned after each revision, so their ids stay the same, and they never run on the measured suite.
+
+| Skill | Id in `claude-billing-test` |
+|---|---|
+| `ci-workflow-hardening` | `8579ec901eed82c748ee8f30e4e95d26` |
+| `container-image-review` | `7d87c704ea0dd517fd26f5187981bc51` |
+| `postmortem-and-runbook` | `dcf27e8906a7e36baad0412cd06a1260` |
+| `alert-slo-review` | `22a67c71fd444e6db09665061888741a` |
 
 ## 0.9.0
 
