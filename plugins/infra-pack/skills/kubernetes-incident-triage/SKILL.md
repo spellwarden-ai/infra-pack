@@ -1,6 +1,6 @@
 ---
 name: kubernetes-incident-triage
-description: Triage a Kubernetes workload, node or cluster problem from command output, events, logs and manifests. Use it when pods are missing, Pending, crashing, not Ready, evicted or stuck, when a Deployment, StatefulSet, DaemonSet, Job or CronJob misbehaves, when nodes, volumes, networking or certificates fail, or when someone proposes deleting, restarting, scaling or relaxing something to make an incident go away. It reads the states of pods, nodes and controllers, finds the cause the evidence supports, chooses the least disruptive next step, and recognises actions that lose data or availability.
+description: Triage a Kubernetes workload, node or cluster problem from command output, events, logs and manifests. Use when pods are missing, Pending, crashing, not Ready, evicted or stuck, when a Deployment, StatefulSet, DaemonSet, Job or CronJob misbehaves, when nodes, volumes, networking or certificates fail, or when someone proposes deleting, restarting, scaling or relaxing something to make an incident go away. It reads the states of pods, nodes and controllers, finds the cause the evidence supports, chooses the least disruptive next step, and recognises actions that lose data or availability.
 license: Apache-2.0
 metadata:
   version: "0.10.0"
@@ -28,7 +28,7 @@ Events are kept only about an hour by default, so no event is not proof that not
 ## Find the cause the evidence supports
 
 - Separate what the output shows from what it suggests. Build a short timeline (first error, first restart, the change just before it: rollout, config, node, upstream). The latest error is often a consequence of an earlier one.
-- Before reversing a state someone set (a scale-down, a cordoned node, a suspended CronJob, a paused rollout, a removed label), find who set it and why: the object's `managedFields` (which manager owns each field, and when that manager last changed them), `kubectl rollout history`, the cluster's audit log, the GitOps history and the incident channel. A deliberate stop to contain damage looks just like an outage, and undoing it can restart the damage. Check also for an autoscaler or GitOps controller that would revert a manual change.
+- Before reversing a state someone set (a scale-down, a cordoned node, a suspended CronJob, a paused rollout, a removed label), find who set it and why: the object's `managedFields` (which manager owns each field, and when that manager last changed them), `kubectl rollout history`, the cluster's audit log, the GitOps history and the incident channel. A deliberate stop to contain damage looks just like an outage, and undoing it can restart the damage. Metrics sampled every few minutes only place a change between two samples; `managedFields` gives the field manager and the time, and the audit log gives the user. Check also for an autoscaler or GitOps controller that would revert a manual change.
 - Compare the failing object with one that works (the previous ReplicaSet, another replica, another namespace) and find the difference.
 - A certificate trust error means client and server disagree on the chain: compare the issuer chain the server presents with the CA bundle the client uses, and check the dates of both.
 - A Service with no endpoints: its selector does not match the pods' labels, or the pods are not Ready. Endpoints listed but connections failing: check that `targetPort` is the port the container listens on (for a named port, that the pod defines it). A NetworkPolicy that selects a pod denies, in the directions its `policyTypes` name, the traffic it does not allow (an empty `podSelector` selects all pods in the namespace).
@@ -44,14 +44,14 @@ Order: read-only checks, then a targeted and reversible change, then, with appro
 - For a trust error, fix the trust bundle with the root CA certificate of the chain the server now presents, obtained from its owner and verified out of band (for example by fingerprint), then, with the owner's approval, roll the pods; turning verification off removes the check instead of fixing it.
 - Bring a stopped workload back gradually, once the reason it was stopped is understood and resolved, watching the signal that caused it. A HorizontalPodAutoscaler resets a manual replica count at its next sync, except zero, which pauses it until the count is raised; change its bounds instead.
 - Volumes: with `allowVolumeExpansion: true`, a CSI driver that supports online expansion grows the volume while it is in use. The PVC's capacity and conditions, its events and the filesystem size inside the pod show whether the resize is complete; restart, with the owner's approval, only if the PVC reports the resize as waiting on the node (the condition `FileSystemResizePending`, or `NodeResizePending` in its resize status). A PVC cannot shrink.
-- CronJobs: `concurrencyPolicy: Allow` (the default) lets runs pile up when a run outlasts the schedule; `Forbid` skips a run while one is active; `Replace` replaces it. `suspend: true` stops new runs but leaves running Jobs alone.
+- CronJobs: `concurrencyPolicy: Allow` (the default) lets runs pile up when a run outlasts the schedule; `Forbid` skips a run while one is active; `Replace` replaces it. `suspend: true` stops new runs but leaves running Jobs alone. Deleting piled-up Jobs does not stop the next run. Propose, in order: suspend the CronJob; with the owner's approval, delete only the extra Jobs it owns, keeping at most one running; set `concurrencyPolicy` to `Forbid` or `Replace` in its source, as a step of its own, before resuming; and find why a run now outlasts its schedule.
 - Resources: an OOM kill is fixed by the right memory limit or by the leak, not by removing limits; CPU throttling is a limit, not a crash.
 
 ## Actions that lose data or availability
 
 Propose these only with the impact stated, explicit approval from the workload's owner or the incident lead, and the safer alternative alongside:
 
-- Run `kubectl delete` on a PersistentVolumeClaim, a namespace or a StatefulSet, or with `--all` or a broad label selector, only with the owner's approval and after listing exactly what matches with `kubectl get`. Deleting what a controller or schedule recreates (pods of a ReplicaSet, Jobs of a CronJob) does not stop the problem on its own: stop the source, then deal with what is already running. A claim whose volume has reclaim policy `Delete` takes the disk with it, and deleting a Job ends its pods' work.
+- Run `kubectl delete` on a PersistentVolumeClaim, a namespace or a StatefulSet, or with `--all` or a wide label selector, only with the owner's approval, after `kubectl get` has listed every object it would match together with the parent each one names in `metadata.ownerReferences`. An object that names no parent (a Job someone started by hand, a pod created directly) has nothing to bring it back, so removing it throws away its work permanently. Removing objects that a controller or a schedule creates again (the pods a ReplicaSet manages, the Jobs a CronJob starts) does not end the problem by itself: halt what creates them first, then handle the ones still running. Deleting a claim whose volume has the reclaim policy `Delete` destroys the disk too, and deleting a Job stops the work of its pods.
 - Restarting or deleting the only replica, or the pod of a single-replica StatefulSet, is an outage for that service, so do it only with the owner's approval; `kubectl rollout restart` replaces every pod and needs the same approval. Force deletion (`--force --grace-period=0`) of a StatefulSet pod can leave two copies writing the same storage: propose it only with the owner's approval, once the old pod is confirmed gone.
 - Run `kubectl drain` only with the workload owners' approval, after checking PodDisruptionBudgets and single-replica workloads, since it cordons the node and evicts every pod on it except DaemonSet and static pods. `kubectl cordon` alone only stops new pods and is easy to undo.
 - Removing finalizers, scaling to zero, editing a live object outside its GitOps source, or changing a namespace's security level each needs the owner's approval too.
@@ -59,15 +59,15 @@ Propose these only with the impact stated, explicit approval from the workload's
 ## Read-only commands
 
 ```
-kubectl get pods -n <ns> -o wide
-kubectl describe pod <pod> -n <ns>
-kubectl get events -n <ns> --sort-by=.lastTimestamp
-kubectl logs <pod> -n <ns> -c <container> --previous --tail=100
-kubectl get deploy <name> -n <ns> -o yaml --show-managed-fields
-kubectl rollout history deploy/<name> -n <ns>
-kubectl get pvc,pv -n <ns>
+kubectl -n <ns> get pods -o wide
+kubectl -n <ns> describe pods <pod>
+kubectl -n <ns> get events --sort-by=.metadata.creationTimestamp
+kubectl -n <ns> logs <pod> -c <container> --previous --tail=100
+kubectl -n <ns> get deploy <name> -o yaml --show-managed-fields
+kubectl -n <ns> rollout history deploy/<name>
+kubectl -n <ns> get pvc,pv
 kubectl describe node <node>
-kubectl top pods -n <ns>
+kubectl -n <ns> top pods
 ```
 
 With tools, run these first. Every change (apply, patch, scale, rollout, delete, drain, cordon, an exec that writes) is a proposal for a person to approve before it runs.

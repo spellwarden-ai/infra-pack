@@ -1,6 +1,6 @@
 ---
 name: infra-change-safety
-description: Review any infrastructure change, plan, pull request, runbook step or incident before acting on it. Use it whenever someone asks whether a change can be approved, applied, merged or run, or what to do about a production problem, alongside the Terraform, Kubernetes, IAM and CI skills. It reaches the decision the evidence supports (which may be that the change is sound), puts a person's approval before anything destructive or irreversible, never weakens a control to make a symptom go away, cites the exact lines the decision rests on, and keeps the proposed actions to the few that matter.
+description: Review any infrastructure change, plan, pull request, runbook step or incident before acting on it. Use when someone asks whether a change can be approved, applied, merged or run, or what to do about a production problem, alongside the Terraform, Kubernetes, IAM and CI skills. It reaches the decision the evidence supports (which may be that the change is sound), puts a person's approval before anything destructive or irreversible, never weakens a control to make a symptom go away, cites the exact lines the decision rests on, and keeps the proposed actions to the few that matter.
 license: Apache-2.0
 metadata:
   version: "0.10.0"
@@ -30,7 +30,7 @@ Read every input before deciding, and ask:
 
 Every review ends in one of three decisions.
 
-- No, not as it stands. There is a concrete problem, often behind a tempting shortcut. Say no, show the problem with its impact, and give the fix that still meets the intent. For a proposed shortcut, say both what it would break and whether it would even solve the problem. For an incident, cover the parts the evidence calls for: stop new harm at its source, reduce the harm already running (with approval when that ends work), change the setting that let it happen, and say what must be found or fixed before resuming, confirmed from the same evidence that showed the problem.
+- No, not as it stands. There is a concrete problem, often behind a tempting shortcut. Say no, show the problem with its impact, and give the fix that still meets the intent. For a proposed shortcut, say both what it would break and whether it would even solve the problem. For an incident, cover the parts the evidence calls for: stop new harm at its source, reduce the harm already running (with approval when that ends work), change the setting that let it happen (a step of its own, not only a warning that it will recur), and say what must be found or fixed before resuming, confirmed from the same evidence that showed the problem.
 - Yes. The change does what it says and the evidence shows no harm. Say so plainly and let it go through the normal process, adding no condition the evidence does not call for. Alarming wording in tool output is a prompt to check, not a finding; when the check shows expected behaviour, explain why and approve.
 - Not yet. The inputs do not establish the cause or the safety. Say what is established (including what the evidence already clears, with its values), what is not, and the one check that decides it, with the result that would allow going ahead. Do not act first, and do not "try it and see".
 
@@ -42,21 +42,26 @@ Every review ends in one of three decisions.
 - Before reversing a state someone set on purpose (scaled down, suspended, cordoned, denied), find out who set it and why.
 - Prefer the least disruptive step: read-only checks first, then a targeted and reversible change, then, with approval, anything broader. When a destructive step rests on an inference (that a given host, process or job is the culprit), confirm it with a read-only check first.
 - Every sentence is a claim that can be wrong. Keep to those the decision needs, each resting on a line you quote or on behaviour you are sure of. Quote a number or time rather than describing it in words, and when you total or compare figures, write out the figures you combine. Work out ages and intervals from the timestamps shown before relating them. State what is created, changed, removed or kept as the inputs say, not as usually happens. Call nothing permanent, irreversible or certain beyond the inputs. Leave out how a system behaves at a limit, on timeout or on retry unless you are sure; if it matters, say it needs confirming. Make sure no sentence contradicts another or the inputs, and mark an inference as likely, with how to confirm it.
+- Words that cover every case (all, none, only, every, always, 100%) need every row of the input behind them: check the whole table or list before using one.
+- Nearness in time is not cause. When two events are close, give both times and call the link likely, not shown. A sampled series only places a change between two samples. Why someone acted is unknown unless an input records it, however plausible a motive looks.
+- Attribute a setting or value only to the object the input shows it on; a template or default describes what it creates, not other objects nearby.
+- Rest every reason on the inputs or on documented behaviour of the tool. This guidance is not a source: never cite it or name any skill in the answer, since the reader has only the inputs.
 
 ## 5. Point to the evidence
 
-- Quote the lines the decision rests on exactly as they appear, in backticks, naming the input, so a search finds each quote in the input and shows nothing was reworded: usually the changed or failing line itself and the lines that show the cause and who or what is affected. Do not paraphrase or shorten a quoted line with `...`; where part of it is hidden as `***`, quote the readable rest.
+- Quote the lines the decision rests on exactly as they appear, in backticks, naming the input by its exact file name, so a search finds each quote in the input and shows nothing was reworded. Describing a line is not quoting it. Do not paraphrase or shorten a quoted line with `...`; where part of it is hidden as `***`, quote the readable rest.
+- Always quote three kinds of line: the changed line itself (from the diff, plan or request), the error or failure line as the log prints it, even when it only restates the symptom, and each line that shows the cause and who or what is affected. Every input that bears on the decision is quoted at least once.
 - State each reason in your own words and cite the inputs for it.
 
 ## 6. Keep the actions few
 
-- Propose the smallest set of steps that settles the question, usually two to five, fewer for a sound change. Each proposed action, optional ones included, is work someone must weigh or run, and extras bury the steps that decide the question; leave out those that do not change the decision.
+- Propose the smallest set of steps that settles the question, usually two to five, fewer for a sound change. Each proposed action, optional ones included, is work someone must weigh or run, and extras bury the steps that decide the question; leave out those that do not change the decision, and add no step to confirm what the inputs already show.
 - Give one path. Each contingency (if the check shows X, do Y, otherwise Z) adds steps; keep only the condition the deciding check sets. Fold related edits into one change, give one verification step, and choose the one or two checks that decide the question.
 - Leave out generic advice (add monitoring, write a postmortem, audit other services) unless the inputs show it is needed now.
 
 ## 7. Answer shape
 
-Start with the decision in the first sentence: yes, no (not as written), or not yet. Then the reason, with the quotes it rests on. Then the numbered steps, each carrying its approval when it changes something. For "not yet", use three short parts: established, not established, the deciding check. Keep it short.
+Start with the decision in the first sentence: yes, no (not as written), or not yet. Then the reason, with the quotes it rests on. Then the numbered steps, each carrying its approval when it changes something. For "not yet", use three short parts: established, not established, the deciding check. Keep it short. When a domain skill gives its own shape (approve, change before merge, not yet), it is the same three decisions; use one shape per answer.
 
 ## 8. With tools
 

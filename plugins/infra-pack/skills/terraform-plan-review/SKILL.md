@@ -1,6 +1,6 @@
 ---
 name: terraform-plan-review
-description: Review a Terraform or OpenTofu plan, in text or JSON, against the stated intent of the change before it is approved or applied. Use it when someone asks whether a plan or an infrastructure pull request is safe to apply, when a plan shows replacements, destroys or a surprising number of creates, after a refactor, backend, state, workspace or provider change, or when an apply fails on state or locking. It reads what will be created, changed, replaced or destroyed, finds the changes that lose data or identity, checks that refactors touch no real resources, names what a plan cannot show, and says when the plan is safe to apply.
+description: Review a Terraform or OpenTofu plan, in text or JSON, against the stated intent of the change before it is approved or applied. Use when someone asks whether a plan or an infrastructure pull request is safe to apply, when a plan shows replacements, destroys or a surprising number of creates, after a refactor, backend, state, workspace or provider change, or when an apply fails on state or locking. It reads what will be created, changed, replaced or destroyed, finds the changes that lose data or identity, checks that refactors touch no real resources, names what a plan cannot show, and says when the plan is safe to apply.
 license: Apache-2.0
 metadata:
   version: "0.10.0"
@@ -47,7 +47,7 @@ Not every replacement is a loss. Some resources are immutable by design, so a ch
 
 ## State, backend and workspace
 
-- A plan that wants to create what already exists, or destroy everything, usually means Terraform is reading the wrong or an empty state: a changed backend location, the wrong workspace, var file, account, region or role. Never apply it: it would duplicate or delete real infrastructure and leave the state out of step with it.
+- A plan that wants to create what already exists, or destroy everything, usually means Terraform is reading the wrong or an empty state: a changed backend location, the wrong workspace, var file, account, region or role. An empty `terraform state list` for a stack whose resources exist confirms it. Never apply such a plan: it would duplicate or delete real infrastructure and leave the state out of step with it.
 - `terraform init -migrate-state` copies state from the backend the directory was last initialised with to the newly configured one, and runs only with the owner's approval; `terraform init -reconfigure` switches without copying.
 - After a `-reconfigure` to the new location, `-migrate-state` copies nothing, because the old location is no longer recorded. Recover in two steps: point the configuration back at the old location and re-initialise there with `terraform init -reconfigure`; then, with the owner's approval, set the new location again and run `terraform init -migrate-state`, or instead copy the state file to the new location. Delete nothing from the old location until planning against the new one shows no changes.
 - Check where the plan came from before trusting it:
@@ -56,8 +56,8 @@ Not every replacement is a loss. Some resources are immutable by design, so a ch
 terraform version
 terraform workspace show
 terraform providers
-terraform state list
 terraform show -json tfplan | jq -r '.resource_changes[] | "\(.change.actions | join(",")) \(.address)"'
+terraform state list | wc -l
 ```
 
 ## Locks and concurrent runs
