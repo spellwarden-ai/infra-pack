@@ -35,7 +35,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan with the Spellwarden action
-        uses: spellwarden-ai/scan@74612a072141e334bd2b4cce4263df17cb43424b  # v1.30.1
+        uses: spellwarden-ai/scan@c5b1ab6d2e977e23f3990e8809131a74e20f15ab  # v1.31.0
         with:
           fail-on: low
           comment: "false"
