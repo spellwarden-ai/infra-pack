@@ -1,6 +1,6 @@
 # Hash-pinned for `pip install --require-hashes -r tools/requirements.txt`: every file of each pinned version on
 # PyPI, for every platform. Written with uv 0.11.25 from the repository root by
-#   printf 'cryptography==50.0.2\npyyaml==6.0.3\nspellwarden==1.33.0\n' | uv 0.11.25pip compile - --universal --python-version 3.11 --generate-hashes --no-header --no-annotate --output-file tools/requirements.txt
+#   printf 'cryptography==50.0.2\npyyaml==6.0.3\nspellwarden==1.34.0\n' | uv 0.11.25pip compile - --universal --python-version 3.11 --generate-hashes --no-header --no-annotate --output-file tools/requirements.txt
 # and these comment lines put back on top.
 cffi==2.1.1 ; platform_python_implementation != 'PyPy' \
     --hash=sha256:046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e \
@@ -243,9 +243,9 @@ pyyaml==6.0.3 \
     --hash=sha256:f7057c9a337546edc7973c0d3ba84ddcdf0daa14533c2065749c9075001090e6 \
     --hash=sha256:fa160448684b4e94d80416c0fa4aac48967a969efe22931448d853ada8baf926 \
     --hash=sha256:fc09d0aa354569bc501d4e787133afc08552722d3ab34836a80547331bb5d4a0
-spellwarden==1.33.0 \
-    --hash=sha256:34bb503a5c013ee86bdb5d9b7c6ff85005072fe614c29f1ab9d4f9094954ac26 \
-    --hash=sha256:5259b6d0f944d137f8b8039f4ee2eb02fd7739e5eebd8d3ac0b001de2acdd8d5
+spellwarden==1.34.0 \
+    --hash=sha256:490f53724ea8c7d493365f76e9b86687b3b5a826f92b5a8ef31d70fbc3107280 \
+    --hash=sha256:f629528fda58681b8160942300751afe95a2c02231dd29bdb332c55d92b0fc7f
 tree-sitter==0.27.0 \
     --hash=sha256:09f8f1f9350a710f13db0580fcac1bb3ae263aabf4cf7c1ed39f476b853c8ee8 \
     --hash=sha256:0c42d86494bc3832047d66424fde027285f922002be3fddea41091f3f4d6e356 \
@@ -288,6 +288,16 @@ tree-sitter==0.27.0 \
     --hash=sha256:e94888debca5e8d8c5e5b14f622f8e9b2770961f2224627ef84b4f622fe46a8b \
     --hash=sha256:ec6d8868381b3839e2f11b18c9ef94c0872b2a56edd39f720c63a6ceeb7c4da9 \
     --hash=sha256:fb258a8ab8d662744efff100c11fe31ee17358636b2ee020cc46246aa90d553e
+tree-sitter-bash==0.25.1 \
+    --hash=sha256:0e6235f59e366d220dde7d830196bed597d01e853e44d8ccd1a82c5dd2500acf \
+    --hash=sha256:3f484c4bb8796cde7a87ca351e6116f09653edac0eb3c6d238566359dd28b117 \
+    --hash=sha256:52a6802d9218f86278aa3e8b459c3abdad67eed0fde1f9f13aca5b6c634217a6 \
+    --hash=sha256:59115057ec2bae319e8082ff29559861045002964c3431ccb0fc92aa4bc9bccb \
+    --hash=sha256:5e76af6df46d958c7f5b6d5884c9743218e3902a00ccb493ec92728b1084430b \
+    --hash=sha256:a3332d71c7b7d5f78259b19d02d0ea111fcb82b72712ee4a93aaa5b226d3f0a8 \
+    --hash=sha256:bfc0bdaa77bc1e86e3c6652e5a6e140c40c0a16b84185c2b63ad7cd809b88f14 \
+    --hash=sha256:e76c4cfb20b076552406782b7f8c2a3946835993df0a44df006de54b7030c7dc \
+    --hash=sha256:f4a34a6504c7c5b2a9b8c5c4065531dea19ca2c35026e706cf2eeeebe2c92512
 tree-sitter-javascript==0.25.0 \
     --hash=sha256:199d09985190852e0912da2b8d26c932159be314bc04952cf917ed0e4c633e6b \
     --hash=sha256:1b852d3aee8a36186dbcc32c798b11b4869f9b5041743b63b65c2ef793db7a54 \
@@ -298,6 +308,16 @@ tree-sitter-javascript==0.25.0 \
     --hash=sha256:b70f887fb269d6e58c349d683f59fa647140c410cfe2bee44a883b20ec92e3dc \
     --hash=sha256:dfcf789064c58dc13c0a4edb550acacfc6f0f280577f1e7a00de3e89fc7f8ddc \
     --hash=sha256:e5ed840f5bd4a3f0272e441d19429b26eedc257abe5574c8546da6b556865e3c
+tree-sitter-python==0.25.0 \
+    --hash=sha256:0fbf6a3774ad7e89ee891851204c2e2c47e12b63a5edbe2e9156997731c128bb \
+    --hash=sha256:14a79a47ddef72f987d5a2c122d148a812169d7484ff5c75a3db9609d419f361 \
+    --hash=sha256:480c21dbd995b7fe44813e741d71fed10ba695e7caab627fb034e3828469d762 \
+    --hash=sha256:71959832fc5d9642e52c11f2f7d79ae520b461e63334927e93ca46cd61cd9683 \
+    --hash=sha256:86f118e5eecad616ecdb81d171a36dde9bef5a0b21ed71ea9c3e390813c3baf5 \
+    --hash=sha256:9bcde33f18792de54ee579b00e1b4fe186b7926825444766f849bf7181793a76 \
+    --hash=sha256:b13e090f725f5b9c86aa455a268553c65cadf325471ad5b65cd29cac8a1a68ac \
+    --hash=sha256:be71650ca2b93b6e9649e5d65c6811aad87a7614c8c1003246b303f6b150f61b \
+    --hash=sha256:e6d5b5799628cc0f24691ab2a172a8e676f668fe90dc60468bee14084a35c16d
 tree-sitter-typescript==0.23.2 \
     --hash=sha256:05db58f70b95ef0ea126db5560f3775692f609589ed6f8dd0af84b7f19f1cbb7 \
     --hash=sha256:3cd752d70d8e5371fdac6a9a4df9d8924b63b6998d268586f7d374c9fba2a478 \
