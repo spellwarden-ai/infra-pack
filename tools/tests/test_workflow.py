@@ -10,7 +10,7 @@ import support
 
 WORKFLOW = support.REPO / ".github" / "workflows" / "check.yml"
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
-SCAN = "spellwarden-ai/scan@9b1c3eda6a381cfdb4c56537e023bc737b87cc1d"
+SCAN = "spellwarden-ai/scan@8c5469050bf25bc70c8715f02e9fd1f061ea229f"
 
 
 class WorkflowTest(unittest.TestCase):
@@ -43,7 +43,7 @@ class WorkflowTest(unittest.TestCase):
 
     def test_the_pins_are_the_expected_ones(self) -> None:
         self.assertIn(f"uses: {CHECKOUT}  # v7.0.1", self.text)
-        self.assertIn(f"uses: {SCAN}  # v1.36.0", self.text)
+        self.assertIn(f"uses: {SCAN}  # v1.37.0", self.text)
 
     def test_checkout_keeps_no_credentials(self) -> None:
         for job in ("pack", "scan"):
