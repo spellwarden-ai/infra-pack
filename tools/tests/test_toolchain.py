@@ -56,7 +56,7 @@ class RequirementsTest(unittest.TestCase):
             "packaging==26.4",
             "pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'",
             "pyyaml==6.0.3",
-            "spellwarden==1.44.0",
+            "spellwarden==1.45.1",
             "tree-sitter-bash==0.25.1",
             "tree-sitter-javascript==0.25.0",
             "tree-sitter-python==0.25.0",
@@ -72,12 +72,12 @@ class RequirementsTest(unittest.TestCase):
                     self.assertRegex(value, r"^[0-9a-f]{64}$")
 
     def test_the_engine_wheel_and_sdist_are_listed(self) -> None:
-        listed = self.entries()["spellwarden==1.44.0"]
-        self.assertIn("470d12277a31254c7ebede5a394ac1cc03fb3f8bae13e5131c94d38613029100", listed)
-        self.assertIn("51438a21975d238cf1c07946810b76ed01f58a2362ff70e2aa6347db4a82ec7a", listed)
+        listed = self.entries()["spellwarden==1.45.1"]
+        self.assertIn("1d3d4b0e9277c5144635af4679a48abb905c308a1b45b269a7f1c5d6d54943d6", listed)
+        self.assertIn("596a72a443037305e575eb3546c16d69322a7d95e8d554d357f62132ffb76ddb", listed)
 
     def test_the_environment_runs_the_pinned_versions(self) -> None:
-        self.assertEqual(metadata.version("spellwarden"), "1.44.0")
+        self.assertEqual(metadata.version("spellwarden"), "1.45.1")
         self.assertEqual(metadata.version("PyYAML"), "6.0.3")
         self.assertEqual(metadata.version("cryptography"), "50.0.2")
 
