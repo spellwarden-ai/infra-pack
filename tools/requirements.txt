@@ -1,6 +1,6 @@
 # Hash-pinned for `pip install --require-hashes -r tools/requirements.txt`: every file of each pinned version on
 # PyPI, for every platform. Written with uv 0.11.25 from the repository root by
-#   printf 'cryptography==50.0.2\npyyaml==6.0.3\nspellwarden==2.3.0\n' | uv pip compile - --universal --python-version 3.11 --generate-hashes --no-header --no-annotate --output-file tools/requirements.txt
+#   printf 'cryptography==50.0.2\npyyaml==6.0.3\nspellwarden==2.4.0\n' | uv pip compile - --universal --python-version 3.11 --generate-hashes --no-header --no-annotate --output-file tools/requirements.txt
 # and these comment lines put back on top.
 cffi==2.1.1 ; platform_python_implementation != 'PyPy' \
     --hash=sha256:046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e \
@@ -243,9 +243,9 @@ pyyaml==6.0.3 \
     --hash=sha256:f7057c9a337546edc7973c0d3ba84ddcdf0daa14533c2065749c9075001090e6 \
     --hash=sha256:fa160448684b4e94d80416c0fa4aac48967a969efe22931448d853ada8baf926 \
     --hash=sha256:fc09d0aa354569bc501d4e787133afc08552722d3ab34836a80547331bb5d4a0
-spellwarden==2.3.0 \
-    --hash=sha256:3eea6b2ce49fa058fd89d0c43f21a93207185042f4a6d43b7f567b77c38d501b \
-    --hash=sha256:8d8bafafdd3fabe996568e1d298c31036b78fa1d6c18d36be49b1169d42ec37f
+spellwarden==2.4.0 \
+    --hash=sha256:09f592ac48565b6a0b51300814764ea0a72e231b0b22fc88f4a044214cc26bc1 \
+    --hash=sha256:ca3f8f2f0e5b8b4ed0b2684abfb25a74ca67920022c0c48d687955d8db1de0a6
 tree-sitter==0.27.0 \
     --hash=sha256:09f8f1f9350a710f13db0580fcac1bb3ae263aabf4cf7c1ed39f476b853c8ee8 \
     --hash=sha256:0c42d86494bc3832047d66424fde027285f922002be3fddea41091f3f4d6e356 \
